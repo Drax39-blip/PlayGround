@@ -79,3 +79,21 @@
 @media (max-width:600px){.loading-content{margin-bottom:2vh}.loading-hero{bottom:19%;transform:scale(.62);transform-origin:bottom}.loading-catnoir{transform:scaleX(-1) scale(.62)}.loading-brand b{font-size:16px}.loading-brand span{font-size:7px}.loading-description{max-width:78vw;margin-bottom:18px}.loading-city{height:34%;bottom:24%}.loading-road{bottom:19%;height:6%}.loading-people{bottom:22%;left:18%;right:12%}.loading-school{bottom:42%}}
 @media (prefers-reduced-motion:reduce){.loading-screen,.loading-sun,.loading-cloud,.loading-sparkle,.loading-hero,.loading-lights{animation:none!important}.loading-city .building,.loading-road,.loading-school,.loading-people i,.loading-track span{transition-duration:.01ms}}
 
+/* Current mission overlay */
+.mission-panel{width:min(560px,94vw);padding:38px;display:flex;flex-direction:column}
+.mission-panel .eyebrow{margin-bottom:14px}
+.mission-panel h2{font-family:'Playfair Display',serif;font-size:38px;line-height:1;margin:0 0 10px}
+.mission-panel h2 em{color:#f1c99c;font-style:italic}
+.mission-panel .modal-lead{margin:0 0 22px;color:#c9c5ca;font-size:13px}
+.mission-current{padding:20px;border:1px solid #ffffff22;border-radius:8px;background:linear-gradient(145deg,#ffffff08,#ffffff03);box-shadow:inset 0 1px #ffffff0b}
+.mission-status{display:flex;align-items:center;gap:9px;color:#f0c897;font-size:9px;font-weight:700;letter-spacing:.16em}
+.mission-status .live-dot{flex:0 0 auto}
+.mission-current h3{margin:12px 0 8px;font-family:'Playfair Display',serif;font-size:23px;line-height:1.15;color:#fffaf1}
+.mission-current>p{min-height:44px;margin:0 0 18px;color:#cbc7cd;font-size:13px;line-height:1.55}
+.mission-progress{display:flex;align-items:center;gap:14px}
+.mission-progress .progress-line{height:5px}
+.mission-progress b{min-width:48px;color:#ecd3ae;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.mission-panel .primary-button{width:100%;margin-top:18px}
+@media(max-width:760px){.mission-panel{padding:28px 22px 22px}.mission-panel h2{font-size:32px}.mission-current{padding:16px}.mission-current h3{font-size:20px}}
+@media(max-width:420px){.mission-panel{width:calc(100vw - 28px)}.mission-panel .modal-lead{font-size:12px}.mission-current>p{min-height:38px}}
+
