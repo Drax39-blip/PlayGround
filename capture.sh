@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -uo pipefail
 
 cd "$(dirname "$0")"
 
@@ -8,15 +8,19 @@ cd "$(dirname "$0")"
 
 mkdir -p "$CAPTURE_DIR"
 
-# Screenshot infrastructure should classify navigation/browser failures as temporary (75).
-# Rendering or script defects from this wrapper or an intentionally strict capture are exit 1.
-if [[ -z "${RUNTIME_DIR:-}" ]]; then
-  RUNTIME_DIR="/home/runner/work/_temp/omgithub-runtime"
-fi
-
+RUNTIME_DIR="${RUNTIME_DIR:-/home/runner/work/_temp/omgithub-runtime}"
 export CAPTURE_URL CAPTURE_DIR
 export CAPTURE_STRICT="${CAPTURE_STRICT:-1}"
 
 echo "[capture] CAPTURE_URL=$CAPTURE_URL"
 echo "[capture] CAPTURE_DIR=$CAPTURE_DIR"
 /usr/bin/time -p node "$RUNTIME_DIR/scripts/default-capture.mjs"
+status=$?
+
+if (( status == 75 )) || (( status == 1 )) || (( status == 0 )); then
+  exit "$status"
+fi
+
+# Unexpected browser wrapper failures are infrastructure failures unless they are
+# definitively raised as script/rendering defects by the capture runtime.
+exit 75

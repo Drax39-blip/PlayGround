@@ -44,6 +44,7 @@
       </div>
       <div class="right-rail">
         <div class="weather-pill glass-card"><span>☁</span><div><b id="weather-name">CLEAR SKIES</b><small>PARIS • 16:42</small></div></div>
+        <button class="menu-button glass-card" id="mission-button" aria-label="View current mission"><span>✧</span> MISSIONS <kbd>O</kbd></button>
         <button class="menu-button glass-card" id="episodes-button"><span>▤</span> EPISODES <kbd>J</kbd></button>
         <button class="menu-button glass-card" id="map-button"><span>⌖</span> CITY MAP <kbd>M</kbd></button>
       </div>
@@ -51,6 +52,21 @@
       <div class="story-toast" id="story-toast"></div>
       <div class="touch-controls" aria-label="Movement controls"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><button class="touch-action" data-action="interact" aria-label="Interact">E&nbsp; INTERACT</button><button class="touch-action touch-jump" data-action="jump" aria-label="Jump">↟</button></div>
     </section>
+    <div class="overlay hidden" id="mission-overlay">
+      <div class="modal-panel mission-panel">
+        <button class="close-button" data-close aria-label="Close mission view">×</button>
+        <div class="eyebrow"><span></span> CHAPTER 1 • STORMY WEATHER</div>
+        <h2>Your <em>mission.</em></h2>
+        <p class="modal-lead">Focus on the current objective to move the story forward.</p>
+        <div class="mission-current">
+          <div class="mission-status"><span class="live-dot"></span><span id="mission-status">IN PROGRESS</span></div>
+          <h3 id="mission-title">A strange change in the air</h3>
+          <p id="mission-copy">Meet Alya near the school gates and find out why the sky has turned.</p>
+          <div class="mission-progress"><div class="progress-line"><span id="mission-progress-fill"></span></div><b id="mission-progress-label">0 / 1</b></div>
+        </div>
+        <button class="primary-button" id="mission-resume">BACK TO PARIS <span>↗</span></button>
+      </div>
+    </div>
     <div class="overlay hidden" id="episodes-overlay">
       <div class="modal-panel episodes-panel"><button class="close-button" data-close>×</button><div class="eyebrow"><span></span> YOUR JOURNEY</div><h2>Season <em>one</em></h2><p class="modal-lead">Twenty-six stories. One city that needs you.</p><div class="episode-grid" id="episode-list"></div></div>
     </div>

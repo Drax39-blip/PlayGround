@@ -13,12 +13,18 @@ run_timed() {
   /usr/bin/time -p "$@"
 }
 
-mkdir -p "$DIST_DIR" "$(dirname "$DEPLOYMENT_OUTPUT")"
+mkdir -p "$(dirname "$DEPLOYMENT_OUTPUT")"
 
 run_timed npm install --prefer-offline --no-audit --no-fund
 
-# The app is static. Rebuild dist so it contains the source and local Three.js dependency.
-run_timed bash -c 'rm -rf "$1" && mkdir -p "$1/node_modules/three/build" && cp index.html app.js styles.css "$1"/ && cp node_modules/three/build/*.js "$1/node_modules/three/build/"' _ "$DIST_DIR"
+# Static build: copy the app and all local Three.js package files needed by import maps/modules.
+run_timed bash -c '
+  set -e
+  rm -rf "$1"
+  mkdir -p "$1/node_modules/three/build"
+  cp index.html app.js styles.css "$1"/
+  cp -a node_modules/three/build/. "$1/node_modules/three/build/"
+' _ "$DIST_DIR"
 
 /usr/bin/printf '{"project":"%s","directory":"%s"}' "$PROJECT_DIR" "$DIST_DIR" > "$DEPLOYMENT_OUTPUT"
 echo "[start] deployment: $DEPLOYMENT_OUTPUT"
