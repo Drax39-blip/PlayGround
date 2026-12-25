@@ -7,13 +7,13 @@ scene.background = new THREE.Color('#a9c2d4');
 scene.fog = new THREE.FogExp2('#a9c2d4', .0036);
 const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, .1, 420);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.1;
 const world = new THREE.Group(); scene.add(world);
 const ambient = new THREE.HemisphereLight('#fff0d6', '#566078', 2.0); scene.add(ambient);
 const sun = new THREE.DirectionalLight('#ffe3b2', 3.2); sun.position.set(-35, 55, 24); sun.castShadow = true;
@@ -56,7 +56,7 @@ for(let i=0;i<rainCount;i++){rainPos[i*3]=(Math.random()-.5)*120;rainPos[i*3+1]=
 const rain=new THREE.Points(rainGeom,new THREE.PointsMaterial({color:'#d9e8ff',size:.09,transparent:true,opacity:.68}));scene.add(rain);rain.visible=false;
 const cameraTarget=new THREE.Vector3(0,1,13);let camYaw=0,camPitch=.22,dragging=false,lastX=0,lastY=0;let running=false,transformed=false,weatherActive=false,storyStep=0,progress=0,started=false,audioOn=false;const keys={};
 function cameraUpdate(dt){const target=new THREE.Vector3(player.position.x,1.25,player.position.z);cameraTarget.lerp(target,1-Math.exp(-4*dt));const distance=13,horizontal=Math.cos(camPitch)*distance;camera.position.set(cameraTarget.x+Math.sin(camYaw)*horizontal,cameraTarget.y+Math.sin(camPitch)*distance+3.1,cameraTarget.z+Math.cos(camYaw)*horizontal);camera.lookAt(cameraTarget.x,cameraTarget.y+1,cameraTarget.z);}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);
 canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);canvas.addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=(e.clientX-lastX)*.004;camPitch=Math.max(-.04,Math.min(.5,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY;});
 
 // Story progression and local browser save slot.
@@ -76,7 +76,7 @@ function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({...profile,
 function loadGame(){try{const data=JSON.parse(localStorage.getItem(saveKey)||'null');if(data&&typeof data==='object'){profile={...profile,...data,met:Array.isArray(data.met)?data.met:[]};storyStep=data.storyStep||0;progress=data.progress||0;transformed=!!data.transformed;return true;}}catch(e){console.warn('Could not read save',e);}return false;}
 function showToast(text){$('toast-text').textContent=String(text).toUpperCase();$('toast').classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$('toast').classList.remove('show'),2300);}
 function storyMessage(text){const el=$('story-toast');el.textContent=text;el.classList.add('show');clearTimeout(storyMessage.timer);storyMessage.timer=setTimeout(()=>el.classList.remove('show'),3200);}
-function setObjective(title,copy,now=0,total=1){$('quest-title').textContent=title;$('quest-copy').textContent=copy;$('progress-label').textContent=`${now} / ${total}`;$('progress-fill').style.width=`${Math.max(0,Math.min(1,now/total))*100}%`;saveGame();}
+function setObjective(title,copy,now=0,total=1){const ratio=total>0?Math.max(0,Math.min(1,now/total)):0;$('quest-title').textContent=title;$('quest-copy').textContent=copy;$('progress-label').textContent=`${now} / ${total}`;$('progress-fill').style.width=`${ratio*100}%`;$('mission-title').textContent=title;$('mission-copy').textContent=copy;$('mission-progress-label').textContent=`${now} / ${total}`;$('mission-progress-fill').style.width=`${ratio*100}%`;$('mission-status').textContent=storyStep>=5?'EPISODE COMPLETE':'ACTIVE OBJECTIVE';saveGame();}
 function updateProfileUI(){ $('player-name').textContent=profile.name.toUpperCase();$('preview-caption').textContent=profile.name.toUpperCase();$('hero-status').textContent=transformed?`${profile.miraculous?.hero||'Hero'} • Ready to help`:'Just an ordinary day…';$('level').textContent=String(1+Math.floor(profile.completed/2)).padStart(2,'0'); }
 function closeOverlays(){document.querySelectorAll('.overlay').forEach(el=>el.classList.add('hidden'));}
 function openOverlay(id){$(id).classList.remove('hidden');}
@@ -86,7 +86,7 @@ function addClueMarkers(){markers.forEach(m=>world.remove(m));markers=[];for(let
 function removeMarker(marker){world.remove(marker);interactables.splice(interactables.indexOf(marker),1);markers.splice(markers.indexOf(marker),1);}
 function startStorm(){weatherActive=true;rain.visible=true;scene.background.set('#71849a');scene.fog.color.set('#71849a');scene.fog.density=.009;sun.intensity=1.35;cloudMat.opacity=.94;$('weather-name').textContent='STORM APPROACHING';storyMessage('A sudden storm rolls over Paris!');storyStep=3;profile.rescued=0;setObjective('Help classmates find shelter','Check in with two classmates around the courtyard.',0,2);saveGame();showDialogue('Alya Césaire','That sky changed in seconds!','The courtyard is getting dangerous. Let’s help everyone get under cover while the heroes handle the storm.','HELP OUT');}
 function spawnHeroes(){if(heroActors.length)return;heroActors=[person({name:'Ladybug',x:-4,z:-24,shirt:'#d52f4b',hair:'#241d2a',scale:1.13,hero:true,accent:'#111522'}),person({name:'Cat Noir',x:4,z:-25,shirt:'#202532',hair:'#171a24',scale:1.13,hero:true,accent:'#d7c34b'})];heroActors.forEach(h=>h.rotation.y=Math.PI);storyMessage('Paris’s heroes have arrived!');}
-function finishEpisode(){profile.completed=Math.max(profile.completed,1);storyStep=5;started=false;saveGame();$('chapter-name').textContent='STORMY WEATHER • COMPLETE';showDialogue('Episode complete','A city, a storm, and a new beginning.','You helped classmates reach safety and witnessed Paris’s heroes in action. A mysterious keepsake from the old school archive is waiting for you…','DISCOVER THE GLOW');}
+function finishEpisode(){profile.completed=Math.max(profile.completed,1);storyStep=5;started=false;setObjective('Stormy Weather complete','You helped your classmates reach safety. A mysterious keepsake is waiting at the school archive.',1,1);$('chapter-name').textContent='STORMY WEATHER • COMPLETE';showDialogue('Episode complete','A city, a storm, and a new beginning.','You helped classmates reach safety and witnessed Paris’s heroes in action. A mysterious keepsake from the old school archive is waiting for you…','DISCOVER THE GLOW');}
 function beginDiscovery(){if(!profile.miraculous){profile.miraculous=miraculousPool[Math.floor(Math.random()*miraculousPool.length)];saveGame();}const m=profile.miraculous;$('discovery-title').innerHTML=`The ${m.name.split(' ')[0]} <em>chose you.</em>`;$('discovery-copy').textContent=`A warm glow spills from the old keepsake. “${m.line}”`;$('miraculous-choice').innerHTML=`<span class="miraculous-badge" style="border-color:${m.color}">${m.name}</span><span class="miraculous-badge">KWAMI • ${m.kwami}</span><span class="miraculous-badge">POWER • ${m.power}</span>`;openOverlay('discovery-overlay');}
 function prepareDiscovery(){closeOverlays();const m=profile.miraculous;$('transform-title').innerHTML=`Meet <em>${m.kwami}.</em>`;$('transform-copy').textContent=`Your ${m.name} is bound to ${m.kwami}. The special ability is ${m.power}. “${m.line}”`;openOverlay('transform-overlay');}
 function transform(){if(!profile.miraculous){showToast('Your story has not revealed the Miraculous yet');return;}transformed=!transformed;const outfit=transformed?profile.miraculous.color:profile.outfit;player.children[0].material.color.set(outfit);player.children[5].material.color.set(outfit);player.children[6].material.color.set(outfit);updateProfileUI();showToast(transformed?`${profile.miraculous.hero} transformation complete`:'Returned to civilian form');storyMessage(transformed?`${profile.miraculous.kwami}: ${profile.miraculous.power}!`:'Secret identity restored');saveGame();}
@@ -141,27 +141,107 @@ function gameLoop(now){
 requestAnimationFrame(gameLoop);
 function startNewGame(){profile={name:'Alex Morgan',personality:'Friendly',hair:'#34231f',outfit:'#263d65',miraculous:null,completed:0,met:[],rescued:0};started=false;transformed=false;$('name-input').value=profile.name;$('personality-input').value=profile.personality;$('outfit-input').selectedIndex=0;$('intro').classList.add('hidden');openOverlay('creation-overlay');}
 
-let loadingLocked=false;
+let loadingLocked=false,loadingTipTimer=null;
+const loadingStages=[
+  'Loading city environment',
+  'Loading school',
+  'Loading characters',
+  'Loading animations',
+  'Preparing first chapter'
+];
+const loadingTips=[
+  'Explore Paris to discover hidden secrets.',
+  'Meet your classmates at school.',
+  'Your Miraculous adventure is about to begin.'
+];
+function revealLoadingCity(progress){
+  const buildings=[...document.querySelectorAll('.loading-city .building')];
+  const people=[...document.querySelectorAll('.loading-people i')];
+  buildings.forEach((building,index)=>building.classList.toggle('is-built',progress>=(index+1)*7));
+  if(progress>=35){$('loading-road').classList.add('is-built');$('loading-school').classList.add('is-built');}
+  else{$('loading-road').classList.remove('is-built');$('loading-school').classList.remove('is-built');}
+  people.forEach((person,index)=>person.classList.toggle('is-built',progress>=43+index*9));
+  $('loading-screen').classList.toggle('city-lit',progress>=62);
+}
+function showLoadingProgress(progress,stageIndex){
+  const value=Math.max(0,Math.min(100,progress));
+  $('loading-progress').style.width=`${value}%`;
+  $('loading-percent').textContent=`${Math.floor(value)}%`;
+  document.querySelector('.loading-track').setAttribute('aria-valuenow',String(Math.floor(value)));
+  $('loading-task').textContent=loadingStages[Math.min(stageIndex,loadingStages.length-1)];
+  revealLoadingCity(value);
+}
+function waitForPaint(){return new Promise(resolve=>requestAnimationFrame(()=>resolve()));}
+async function verifyLoadingStage(index){
+  await waitForPaint();
+  if(index===0){
+    await renderer.compileAsync(scene,camera);
+    if(renderer.getContext().isContextLost())throw new Error('The WebGL graphics context was lost.');
+    return;
+  }
+  if(index===1){
+    if(!school.isMesh||!school.geometry||!school.material)throw new Error('The school environment is incomplete.');
+    return;
+  }
+  if(index===2){
+    const characters=[player,...classmates];
+    if(characters.some(character=>!character.children.some(child=>child.isMesh&&child.geometry)))throw new Error('A character could not be prepared.');
+    return;
+  }
+  if(index===3){
+    if(!clouds.length||!motes.length||!rain.geometry)throw new Error('The city animation systems are unavailable.');
+    return;
+  }
+  await sceneReadyPromise;
+  cameraUpdate(.016);
+  renderer.render(scene,camera);
+  if(renderer.getContext().isContextLost())throw new Error('The city could not be rendered.');
+}
 function begin_new_game(){
   if(loadingLocked)return;
   loadingLocked=true;
-  const button=$('start_game');button.disabled=true;button.style.pointerEvents='none';
   closeOverlays();$('intro').classList.add('hidden');$('hud').classList.add('hidden');
   $('loading-screen').classList.remove('hidden');
-  const tasks=['Load Paris environment','Load school building','Load roads and rooftops','Load player character','Load NPC characters','Load animations','Load audio','Initialize mission system'];
-  const messages=['Preparing the city...','Loading the school...','Preparing characters...','Almost ready...'];
-  let progress=0;
-  const timer=setInterval(()=>{
-    const step=Math.min(tasks.length-1,Math.floor(progress/12.5));
-    progress=Math.min(100,progress+(progress<65?7:4));
-    $('loading-progress').style.width=progress+'%';$('loading-percent').textContent=progress+'%';
-    $('loading-task').textContent=tasks[Math.min(step,tasks.length-1)];
-    $('loading-message').textContent=messages[Math.min(3,Math.floor(progress/26))];
-    if(progress>=100){
-      clearInterval(timer);
-      setTimeout(()=>enter_school(),350);
+  $('loading-error').classList.add('hidden');
+  $('loading-error-message').textContent='Some required assets could not be loaded.';
+  showLoadingProgress(0,0);
+  let tipIndex=0;
+  $('loading-tip').textContent=loadingTips[tipIndex];
+  clearInterval(loadingTipTimer);
+  loadingTipTimer=setInterval(()=>{
+    tipIndex=(tipIndex+1)%loadingTips.length;
+    $('loading-tip').textContent=loadingTips[tipIndex];
+  },4200);
+
+  const manager=new THREE.LoadingManager();
+  manager.onProgress=(_url,loaded,total)=>showLoadingProgress(total?loaded/total*100:0,loaded);
+  const run=async()=>{
+    try{
+      for(let index=0;index<loadingStages.length;index++){
+        const resource=`procedural://required/${index+1}`;
+        manager.itemStart(resource);
+        try{
+          await verifyLoadingStage(index);
+          manager.itemEnd(resource);
+        }catch(error){
+          manager.itemError(resource);
+          manager.itemEnd(resource);
+          throw error;
+        }
+      }
+      clearInterval(loadingTipTimer);
+      await new Promise(resolve=>setTimeout(resolve,300));
+      await enter_school();
+    }catch(error){
+      clearInterval(loadingTipTimer);
+      loadingLocked=false;
+      $('loading-error-message').textContent='We couldn’t finish preparing Paris. Check your connection or graphics support, then try again.';
+      $('loading-error').classList.remove('hidden');
+      $('loading-task').textContent='Loading interrupted — retry when ready';
+      console.error('Required scene preparation failed:',error);
     }
-  },100);
+  };
+  run();
 }
 async function enter_school(){
   const fade=$('scene-fade');
@@ -209,7 +289,8 @@ const startGameButton=$('start_game');
 if(startGameButton){
   startGameButton.remove();
 }
-$('continue-button').addEventListener('click',resumeGame);
+$('loading-retry').addEventListener('click',begin_new_game);
+$('continue-button')?.addEventListener('click',resumeGame);
 $('create-button').addEventListener('click',()=>{closeOverlays();createProfile();$('hud').classList.remove('hidden');});
 $('dialog-next').addEventListener('click',handleDialogNext);
 $('discovery-continue').addEventListener('click',prepareDiscovery);
@@ -217,9 +298,12 @@ $('transform-button').addEventListener('click',transform);
 $('transform-close').addEventListener('click',()=>closeOverlays());
 $('sound-toggle').addEventListener('click',()=>{audioOn=!audioOn;$('sound-toggle').textContent=audioOn?'♪':'♫';showToast(audioOn?'Sound on':'Sound off');});
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',closeOverlays));
+$('mission-button').addEventListener('click',()=>openOverlay('mission-overlay'));
+$('track-button').addEventListener('click',()=>openOverlay('mission-overlay'));
+$('mission-resume').addEventListener('click',closeOverlays);
 $('episodes-button').addEventListener('click',()=>openOverlay('episodes-overlay'));
 $('map-button').addEventListener('click',()=>openOverlay('map-overlay'));
-addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(key==='e')interact();if(key===' ' )jump();if(key==='q')transform();if(key==='f')doAbility();});
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(key==='e')interact();if(key===' ' )jump();if(key==='q')transform();if(key==='f')doAbility();if(key==='o'&&!e.repeat)openOverlay('mission-overlay');});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 document.querySelectorAll('[data-move]').forEach(button=>{
   const key=`touch_${button.dataset.move}`;
