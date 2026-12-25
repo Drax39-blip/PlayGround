@@ -136,7 +136,11 @@ function enter_school(){
   },500);
 }
 
-$('start_game').addEventListener('click',begin_new_game);
+const startGameButton=$('start_game');
+if(startGameButton){
+  startGameButton.addEventListener('click',begin_new_game,{once:false});
+  startGameButton.onclick=begin_new_game;
+}
 $('continue-button').addEventListener('click',resumeGame);
 $('create-button').addEventListener('click',()=>{closeOverlays();createProfile();$('hud').classList.remove('hidden');});
 $('dialog-next').addEventListener('click',handleDialogNext);
@@ -147,7 +151,7 @@ $('sound-toggle').addEventListener('click',()=>{audioOn=!audioOn;$('sound-toggle
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',closeOverlays));
 $('episodes-button').addEventListener('click',()=>openOverlay('episodes-overlay'));
 $('map-button').addEventListener('click',()=>openOverlay('map-overlay'));
-addEventListener('keydown',e=>{keys[e.key.toLower?e.key.toLowerCase():e.key]=true;if(e.key.toLowerCase==='e')interact();});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase?e.key.toLowerCase():e.key]=false;});
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(key==='e')interact();if(key===' ' )jump();if(key==='q')transform();if(key==='f')doAbility();});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 $('transform-button')?.addEventListener('click',()=>{});
 populateEpisodes();cameraUpdate(1);renderer.render(scene,camera);
