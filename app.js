@@ -207,8 +207,7 @@ async function enter_school(){
 
 const startGameButton=$('start_game');
 if(startGameButton){
-  startGameButton.addEventListener('click',begin_new_game,{once:false});
-  startGameButton.onclick=begin_new_game;
+  startGameButton.remove();
 }
 $('continue-button').addEventListener('click',resumeGame);
 $('create-button').addEventListener('click',()=>{closeOverlays();createProfile();$('hud').classList.remove('hidden');});
@@ -235,3 +234,8 @@ document.querySelectorAll('[data-action]').forEach(button=>button.addEventListen
 addEventListener('blur',()=>Object.keys(keys).forEach(key=>keys[key]=false));
 $('transform-button')?.addEventListener('click',()=>{});
 populateEpisodes();cameraUpdate(1);renderer.render(scene,camera);
+
+// The experience opens directly into loading, with no start/menu button required.
+$('intro').classList.add('hidden');
+$('hud').classList.add('hidden');
+begin_new_game();
