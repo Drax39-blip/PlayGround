@@ -7,13 +7,13 @@ scene.background = new THREE.Color('#a9c2d4');
 scene.fog = new THREE.FogExp2('#a9c2d4', .0036);
 const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, .1, 420);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.1;
 const world = new THREE.Group(); scene.add(world);
 const ambient = new THREE.HemisphereLight('#fff0d6', '#566078', 2.0); scene.add(ambient);
 const sun = new THREE.DirectionalLight('#ffe3b2', 3.2); sun.position.set(-35, 55, 24); sun.castShadow = true;
@@ -56,7 +56,7 @@ for(let i=0;i<rainCount;i++){rainPos[i*3]=(Math.random()-.5)*120;rainPos[i*3+1]=
 const rain=new THREE.Points(rainGeom,new THREE.PointsMaterial({color:'#d9e8ff',size:.09,transparent:true,opacity:.68}));scene.add(rain);rain.visible=false;
 const cameraTarget=new THREE.Vector3(0,1,13);let camYaw=0,camPitch=.22,dragging=false,lastX=0,lastY=0;let running=false,transformed=false,weatherActive=false,storyStep=0,progress=0,started=false,audioOn=false;const keys={};
 function cameraUpdate(dt){const target=new THREE.Vector3(player.position.x,1.25,player.position.z);cameraTarget.lerp(target,1-Math.exp(-4*dt));const distance=13,horizontal=Math.cos(camPitch)*distance;camera.position.set(cameraTarget.x+Math.sin(camYaw)*horizontal,cameraTarget.y+Math.sin(camPitch)*distance+3.1,cameraTarget.z+Math.cos(camYaw)*horizontal);camera.lookAt(cameraTarget.x,cameraTarget.y+1,cameraTarget.z);}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);
 canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);canvas.addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=(e.clientX-lastX)*.004;camPitch=Math.max(-.04,Math.min(.5,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY;});
 
 // Story progression and local browser save slot.
