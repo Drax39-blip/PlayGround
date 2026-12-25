@@ -145,23 +145,34 @@ let loadingLocked=false;
 function begin_new_game(){
   if(loadingLocked)return;
   loadingLocked=true;
-  const button=$('start_game');button.disabled=true;button.style.pointerEvents='none';
+  const button=$('start_game');
+  if(button){button.disabled=true;button.style.pointerEvents='none';}
   closeOverlays();$('intro').classList.add('hidden');$('hud').classList.add('hidden');
   $('loading-screen').classList.remove('hidden');
-  const tasks=['Load Paris environment','Load school building','Load roads and rooftops','Load player character','Load NPC characters','Load animations','Load audio','Initialize mission system'];
-  const messages=['Preparing the city...','Loading the school...','Preparing characters...','Almost ready...'];
+  const buildings=[...document.querySelectorAll('.loading-city .building')];
+  const people=[...document.querySelectorAll('.loading-people i')];
+  const tasks=['Building the Paris skyline','Adding Parisian rooftops','Opening the city streets','Building Françoise Dupont','Welcoming the students','Preparing your first day'];
+  const messages=['Paris is waking up...','The city is taking shape...','The streets are coming alive...','Your school is almost ready...'];
   let progress=0;
   const timer=setInterval(()=>{
-    const step=Math.min(tasks.length-1,Math.floor(progress/12.5));
-    progress=Math.min(100,progress+(progress<65?7:4));
-    $('loading-progress').style.width=progress+'%';$('loading-percent').textContent=progress+'%';
-    $('loading-task').textContent=tasks[Math.min(step,tasks.length-1)];
-    $('loading-message').textContent=messages[Math.min(3,Math.floor(progress/26))];
+    progress=Math.min(100,progress+1.25);
+    buildings.forEach((building,index)=>{
+      if(progress>=(index+1)*11)building.classList.add('is-built');
+    });
+    if(progress>=58){$('loading-road').classList.add('is-built');$('loading-school').classList.add('is-built');}
+    people.forEach((person,index)=>{
+      if(progress>=65+index*6)person.classList.add('is-built');
+    });
+    const taskIndex=progress<55?0:progress<65?1:progress<72?2:progress<80?3:progress<95?4:5;
+    const messageIndex=Math.min(messages.length-1,Math.floor(progress/26));
+    $('loading-progress').style.width=progress+'%';$('loading-percent').textContent=Math.floor(progress)+'%';
+    $('loading-task').textContent=tasks[taskIndex];
+    $('loading-message').textContent=messages[messageIndex];
     if(progress>=100){
       clearInterval(timer);
-      setTimeout(()=>enter_school(),350);
+      setTimeout(()=>enter_school(),500);
     }
-  },100);
+  },120);
 }
 async function enter_school(){
   const fade=$('scene-fade');

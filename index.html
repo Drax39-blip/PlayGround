@@ -60,7 +60,23 @@
     <div class="overlay hidden" id="transform-overlay"><div class="modal-panel transform-panel"><div class="transform-orbit">✧</div><div class="eyebrow"><span></span> YOUR MIRACULOUS, YOUR DESTINY</div><h2 id="transform-title">The power was <em>within you.</em></h2><p id="transform-copy">A tiny guardian has found its new partner. Your transformation is ready whenever Paris needs you.</p><button class="primary-button" id="transform-button">TRANSFORM <span>✦</span></button><button class="subtle-button" id="transform-close">I'M READY WHEN YOU ARE</button></div></div>
     <div class="overlay hidden" id="creation-overlay"><div class="modal-panel creation-panel"><button class="close-button" data-close>×</button><div class="eyebrow"><span></span> YOUR PARIS STORY BEGINS</div><h2>Make this story <em>yours.</em></h2><p class="modal-lead">Create your new student before the first bell.</p><div class="creation-layout"><div class="preview-wrap"><div class="preview-orbit">✦</div><div class="preview-person" id="preview-person"><span class="preview-hair"></span><span class="preview-face"></span><span class="preview-body"></span></div><div class="preview-caption" id="preview-caption">YOUR NEW STUDENT</div></div><div class="creation-fields"><label class="field-label">NAME<input id="name-input" maxlength="18" value="Alex Morgan" /></label><label class="field-label">PERSONALITY<select id="personality-input"><option>Friendly</option><option>Confident</option><option>Quiet</option><option>Funny</option></select></label><div class="field-label">HAIR COLOR<div class="swatches" id="hair-swatches"><button class="swatch selected" data-color="#34231f" style="--swatch:#34231f" aria-label="Espresso"></button><button class="swatch" data-color="#b87838" style="--swatch:#b87838" aria-label="Caramel"></button><button class="swatch" data-color="#e8d2a4" style="--swatch:#e8d2a4" aria-label="Blonde"></button><button class="swatch" data-color="#403f73" style="--swatch:#403f73" aria-label="Midnight blue"></button><button class="swatch" data-color="#b8576c" style="--swatch:#b8576c" aria-label="Rose"></button></div></div><label class="field-label">STYLE<select id="outfit-input"><option value="#263d65">Parisian classic</option><option value="#8d455f">Creative spirit</option><option value="#426b65">City explorer</option></select></label><button class="primary-button" id="create-button">MEET PARIS <span>↗</span></button></div></div></div></div>
     <section class="loading-screen" id="loading-screen" aria-live="polite">
-      <div class="loading-skyline" aria-hidden="true"><span class="loading-sun"></span><span class="loading-tower">♜</span><span class="loading-roofs"></span></div>
+      <div class="loading-skyline" aria-hidden="true">
+        <span class="loading-sun"></span>
+        <span class="loading-tower">♜</span>
+        <div class="loading-city">
+          <i class="building building-one"><b></b><b></b><b></b></i>
+          <i class="building building-two"><b></b><b></b><b></b></i>
+          <i class="building building-three"><b></b><b></b><b></b></i>
+          <i class="building building-four"><b></b><b></b><b></b></i>
+          <i class="building building-five"><b></b><b></b><b></b></i>
+        </div>
+        <div class="loading-road"></div>
+        <div class="loading-school">ÉCOLE FRANÇOISE DUPONT</div>
+        <div class="loading-people">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="loading-roofs"></span>
+      </div>
       <div class="loading-content">
         <div class="loading-eyebrow">WELCOME TO PARIS</div>
         <h2 id="loading-message">Preparing your adventure...</h2>

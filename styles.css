@@ -12,3 +12,29 @@
 .touch-controls .touch-jump{position:absolute;left:165px;bottom:8px;width:52px;min-width:52px;padding:0;font-size:22px}
 @media (pointer:coarse),(max-width:760px){.touch-controls{display:flex}.bottom-hint{display:none}}
 
+/* The loading illustration assembles Paris in step with the progress bar. */
+.loading-content{z-index:10}
+.loading-skyline{isolation:isolate}
+.loading-tower{z-index:0}
+.loading-city{position:absolute;z-index:1;left:0;right:0;bottom:19%;height:43%;pointer-events:none}
+.loading-city .building{position:absolute;bottom:0;display:block;overflow:hidden;border:1px solid #625b5a88;border-bottom:0;background:linear-gradient(90deg,#746b68,#c5ae98 16%,#d1bda5 84%,#776b66);box-shadow:inset 0 0 18px #3d465033,0 8px 18px #27364922;opacity:0;transform:translateY(35px) scaleY(.55);transform-origin:bottom;transition:opacity .65s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.loading-city .building.is-built{opacity:1;transform:translateY(0) scaleY(1)}
+.loading-city .building::before{content:"";position:absolute;left:-4%;right:-4%;top:0;height:12%;background:linear-gradient(180deg,#50494a 0 25%,#e0c5a5 27% 45%,#85746b 47% 65%,#dac2a3 67%);clip-path:polygon(0 100%,0 35%,10% 35%,10% 0,17% 0,17% 35%,37% 35%,37% 0,45% 0,45% 35%,72% 35%,72% 0,80% 0,80% 35%,100% 35%,100% 100%)}
+.loading-city .building b{position:absolute;top:18%;bottom:8%;width:13%;background:repeating-linear-gradient(180deg,#3d586a 0 7px,#e6cca7 7px 11px,transparent 11px 20px);border:1px solid #f0d7b155}
+.loading-city .building b:nth-child(1){left:19%}.loading-city .building b:nth-child(2){left:44%}.loading-city .building b:nth-child(3){left:69%}
+.building-one{left:8%;width:12%;height:57%}.building-two{left:23%;width:14%;height:82%}.building-three{left:41%;width:13%;height:66%}.building-four{left:58%;width:14%;height:76%}.building-five{left:76%;width:16%;height:54%;background:linear-gradient(90deg,#a99480,#e1cba9 15%,#f0dcb9 84%,#8d7a69)!important}
+.loading-road{position:absolute;z-index:3;left:0;right:0;bottom:13%;height:8%;opacity:0;transform:translateY(12px);background:linear-gradient(180deg,#7f7773,#514f55 48%,#434952);border-top:3px solid #d5c3a7;transition:opacity .5s ease,transform .6s ease}
+.loading-road::after{content:"";position:absolute;left:0;right:0;top:58%;border-top:2px dashed #e6d5aa99}
+.loading-road.is-built{opacity:1;transform:translateY(0)}
+.loading-school{position:absolute;z-index:4;right:9%;bottom:39%;padding:7px 10px;border:1px solid #fff9;border-radius:3px;background:#293847b8;color:#fff4dc;font-size:clamp(7px,.8vw,10px);font-weight:700;letter-spacing:.13em;white-space:nowrap;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .5s ease}
+.loading-school.is-built{opacity:1;transform:translateY(0)}
+.loading-people{position:absolute;z-index:5;left:24%;right:18%;bottom:17%;height:8%;display:flex;align-items:flex-end;justify-content:space-around;pointer-events:none}
+.loading-people i{position:relative;display:block;width:13px;height:24px;margin:0 2%;border-radius:8px 8px 3px 3px;background:#a7474b;opacity:0;transform:translateY(18px) scale(.7);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.loading-people i:nth-child(2){height:29px;background:#33475d}.loading-people i:nth-child(3){height:22px;background:#d3a457}.loading-people i:nth-child(4){height:27px;background:#546e68}.loading-people i:nth-child(5){height:23px;background:#854c68}
+.loading-people i::before{content:"";position:absolute;left:3px;top:-9px;width:8px;height:9px;border-radius:50%;background:#dfb995}
+.loading-people i::after{content:"";position:absolute;left:1px;bottom:-5px;width:4px;height:7px;border-radius:0 0 3px 3px;background:#30333c;box-shadow:7px 0 #30333c}
+.loading-people i.is-built{opacity:1;transform:translateY(0) scale(1)}
+.loading-roofs{z-index:2;pointer-events:none}
+@media (max-width:600px){.loading-city{height:34%;bottom:24%}.loading-road{bottom:19%;height:6%}.loading-people{bottom:22%;left:18%;right:12%}.loading-school{right:4%;bottom:42%}.loading-content{margin-bottom:2vh}.loading-city .building{min-width:40px}}
+@media (prefers-reduced-motion:reduce){.loading-city .building,.loading-road,.loading-school,.loading-people i{transition-duration:.01ms}}
+
