@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.161.0/build/three.module.js"}}</script>
+  <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
 </head>
 <body>
   <main class="game-shell">
@@ -59,9 +59,10 @@
     <div class="overlay hidden" id="discovery-overlay"><div class="modal-panel discovery-panel"><div class="discovery-spark">✦</div><div class="eyebrow"><span></span> A BOND BEYOND THE ORDINARY</div><h2 id="discovery-title">Someone is <em>calling.</em></h2><p id="discovery-copy">A warm glow spills from the old keepsake. A tiny voice answers.</p><div class="miraculous-choice" id="miraculous-choice"></div><button class="primary-button" id="discovery-continue">MEET YOUR KWAMI <span>↗</span></button></div></div>
     <div class="overlay hidden" id="transform-overlay"><div class="modal-panel transform-panel"><div class="transform-orbit">✧</div><div class="eyebrow"><span></span> YOUR MIRACULOUS, YOUR DESTINY</div><h2 id="transform-title">The power was <em>within you.</em></h2><p id="transform-copy">A tiny guardian has found its new partner. Your transformation is ready whenever Paris needs you.</p><button class="primary-button" id="transform-button">TRANSFORM <span>✦</span></button><button class="subtle-button" id="transform-close">I'M READY WHEN YOU ARE</button></div></div>
     <div class="overlay hidden" id="creation-overlay"><div class="modal-panel creation-panel"><button class="close-button" data-close>×</button><div class="eyebrow"><span></span> YOUR PARIS STORY BEGINS</div><h2>Make this story <em>yours.</em></h2><p class="modal-lead">Create your new student before the first bell.</p><div class="creation-layout"><div class="preview-wrap"><div class="preview-orbit">✦</div><div class="preview-person" id="preview-person"><span class="preview-hair"></span><span class="preview-face"></span><span class="preview-body"></span></div><div class="preview-caption" id="preview-caption">YOUR NEW STUDENT</div></div><div class="creation-fields"><label class="field-label">NAME<input id="name-input" maxlength="18" value="Alex Morgan" /></label><label class="field-label">PERSONALITY<select id="personality-input"><option>Friendly</option><option>Confident</option><option>Quiet</option><option>Funny</option></select></label><div class="field-label">HAIR COLOR<div class="swatches" id="hair-swatches"><button class="swatch selected" data-color="#34231f" style="--swatch:#34231f" aria-label="Espresso"></button><button class="swatch" data-color="#b87838" style="--swatch:#b87838" aria-label="Caramel"></button><button class="swatch" data-color="#e8d2a4" style="--swatch:#e8d2a4" aria-label="Blonde"></button><button class="swatch" data-color="#403f73" style="--swatch:#403f73" aria-label="Midnight blue"></button><button class="swatch" data-color="#b8576c" style="--swatch:#b8576c" aria-label="Rose"></button></div></div><label class="field-label">STYLE<select id="outfit-input"><option value="#263d65">Parisian classic</option><option value="#8d455f">Creative spirit</option><option value="#426b65">City explorer</option></select></label><button class="primary-button" id="create-button">MEET PARIS <span>↗</span></button></div></div></div></div>
-    <section class="loading-screen" id="loading-screen" aria-live="polite">
+    <section class="loading-screen" id="loading-screen" aria-live="polite" aria-label="Loading Miraculous Paris">
       <div class="loading-skyline" aria-hidden="true">
         <span class="loading-sun"></span>
+        <span class="loading-cloud cloud-one"></span><span class="loading-cloud cloud-two"></span>
         <span class="loading-tower">♜</span>
         <div class="loading-city">
           <i class="building building-one"><b></b><b></b><b></b></i>
@@ -70,18 +71,26 @@
           <i class="building building-four"><b></b><b></b><b></b></i>
           <i class="building building-five"><b></b><b></b><b></b></i>
         </div>
-        <div class="loading-road"></div>
-        <div class="loading-school">ÉCOLE FRANÇOISE DUPONT</div>
-        <div class="loading-people">
+        <div class="loading-lights"></div>
+        <div class="loading-road" id="loading-road"></div>
+        <div class="loading-school" id="loading-school">ÉCOLE FRANÇOISE DUPONT</div>
+        <div class="loading-people" aria-label="Paris comes alive with its people">
           <i></i><i></i><i></i><i></i><i></i>
         </div>
         <span class="loading-roofs"></span>
+        <span class="loading-sparkle sparkle-one">✦</span><span class="loading-sparkle sparkle-two">✧</span><span class="loading-sparkle sparkle-three">✦</span>
       </div>
+      <div class="loading-brand" aria-label="Miraculous: Tales of Ladybug and Cat Noir"><b>MIRACULOUS</b><span>TALES OF LADYBUG &amp; CAT NOIR</span></div>
+      <div class="loading-hero loading-ladybug" aria-hidden="true"><span class="hero-mask">✦</span><b>LADYBUG</b></div>
+      <div class="loading-hero loading-catnoir" aria-hidden="true"><span class="hero-mask">✦</span><b>CAT NOIR</b></div>
       <div class="loading-content">
-        <div class="loading-eyebrow">WELCOME TO PARIS</div>
-        <h2 id="loading-message">Preparing your adventure...</h2>
-        <div class="loading-track"><span id="loading-progress"></span></div>
-        <div class="loading-status"><b id="loading-percent">0%</b><span id="loading-task">Prepare your story</span></div>
+        <div class="loading-eyebrow">MIRACULOUS PARIS • SUNSET</div>
+        <h2 id="loading-heading">WELCOME TO PARIS</h2>
+        <p class="loading-description">Every hero has a beginning. Yours starts here.</p>
+        <div class="loading-track" role="progressbar" aria-label="Loading required game assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loading-progress"></span></div>
+        <div class="loading-status"><b id="loading-percent">0%</b><span id="loading-task">Loading city environment</span></div>
+        <p class="loading-tip" id="loading-tip">Explore Paris to discover hidden secrets.</p>
+        <div class="loading-error hidden" id="loading-error" role="alert"><span id="loading-error-message">Some required assets could not be loaded.</span><button id="loading-retry" type="button">RETRY</button></div>
       </div>
     </section>
     <div class="scene-fade" id="scene-fade"></div>

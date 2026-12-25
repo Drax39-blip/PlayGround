@@ -141,38 +141,107 @@ function gameLoop(now){
 requestAnimationFrame(gameLoop);
 function startNewGame(){profile={name:'Alex Morgan',personality:'Friendly',hair:'#34231f',outfit:'#263d65',miraculous:null,completed:0,met:[],rescued:0};started=false;transformed=false;$('name-input').value=profile.name;$('personality-input').value=profile.personality;$('outfit-input').selectedIndex=0;$('intro').classList.add('hidden');openOverlay('creation-overlay');}
 
-let loadingLocked=false;
+let loadingLocked=false,loadingTipTimer=null;
+const loadingStages=[
+  'Loading city environment',
+  'Loading school',
+  'Loading characters',
+  'Loading animations',
+  'Preparing first chapter'
+];
+const loadingTips=[
+  'Explore Paris to discover hidden secrets.',
+  'Meet your classmates at school.',
+  'Your Miraculous adventure is about to begin.'
+];
+function revealLoadingCity(progress){
+  const buildings=[...document.querySelectorAll('.loading-city .building')];
+  const people=[...document.querySelectorAll('.loading-people i')];
+  buildings.forEach((building,index)=>building.classList.toggle('is-built',progress>=(index+1)*7));
+  if(progress>=35){$('loading-road').classList.add('is-built');$('loading-school').classList.add('is-built');}
+  else{$('loading-road').classList.remove('is-built');$('loading-school').classList.remove('is-built');}
+  people.forEach((person,index)=>person.classList.toggle('is-built',progress>=43+index*9));
+  $('loading-screen').classList.toggle('city-lit',progress>=62);
+}
+function showLoadingProgress(progress,stageIndex){
+  const value=Math.max(0,Math.min(100,progress));
+  $('loading-progress').style.width=`${value}%`;
+  $('loading-percent').textContent=`${Math.floor(value)}%`;
+  document.querySelector('.loading-track').setAttribute('aria-valuenow',String(Math.floor(value)));
+  $('loading-task').textContent=loadingStages[Math.min(stageIndex,loadingStages.length-1)];
+  revealLoadingCity(value);
+}
+function waitForPaint(){return new Promise(resolve=>requestAnimationFrame(()=>resolve()));}
+async function verifyLoadingStage(index){
+  await waitForPaint();
+  if(index===0){
+    await renderer.compileAsync(scene,camera);
+    if(renderer.getContext().isContextLost())throw new Error('The WebGL graphics context was lost.');
+    return;
+  }
+  if(index===1){
+    if(!school.isMesh||!school.geometry||!school.material)throw new Error('The school environment is incomplete.');
+    return;
+  }
+  if(index===2){
+    const characters=[player,...classmates];
+    if(characters.some(character=>!character.children.some(child=>child.isMesh&&child.geometry)))throw new Error('A character could not be prepared.');
+    return;
+  }
+  if(index===3){
+    if(!clouds.length||!motes.length||!rain.geometry)throw new Error('The city animation systems are unavailable.');
+    return;
+  }
+  await sceneReadyPromise;
+  cameraUpdate(.016);
+  renderer.render(scene,camera);
+  if(renderer.getContext().isContextLost())throw new Error('The city could not be rendered.');
+}
 function begin_new_game(){
   if(loadingLocked)return;
   loadingLocked=true;
-  const button=$('start_game');
-  if(button){button.disabled=true;button.style.pointerEvents='none';}
   closeOverlays();$('intro').classList.add('hidden');$('hud').classList.add('hidden');
   $('loading-screen').classList.remove('hidden');
-  const buildings=[...document.querySelectorAll('.loading-city .building')];
-  const people=[...document.querySelectorAll('.loading-people i')];
-  const tasks=['Building the Paris skyline','Adding Parisian rooftops','Opening the city streets','Building Françoise Dupont','Welcoming the students','Preparing your first day'];
-  const messages=['Paris is waking up...','The city is taking shape...','The streets are coming alive...','Your school is almost ready...'];
-  let progress=0;
-  const timer=setInterval(()=>{
-    progress=Math.min(100,progress+1.25);
-    buildings.forEach((building,index)=>{
-      if(progress>=(index+1)*11)building.classList.add('is-built');
-    });
-    if(progress>=58){$('loading-road').classList.add('is-built');$('loading-school').classList.add('is-built');}
-    people.forEach((person,index)=>{
-      if(progress>=65+index*6)person.classList.add('is-built');
-    });
-    const taskIndex=progress<55?0:progress<65?1:progress<72?2:progress<80?3:progress<95?4:5;
-    const messageIndex=Math.min(messages.length-1,Math.floor(progress/26));
-    $('loading-progress').style.width=progress+'%';$('loading-percent').textContent=Math.floor(progress)+'%';
-    $('loading-task').textContent=tasks[taskIndex];
-    $('loading-message').textContent=messages[messageIndex];
-    if(progress>=100){
-      clearInterval(timer);
-      setTimeout(()=>enter_school(),500);
+  $('loading-error').classList.add('hidden');
+  $('loading-error-message').textContent='Some required assets could not be loaded.';
+  showLoadingProgress(0,0);
+  let tipIndex=0;
+  $('loading-tip').textContent=loadingTips[tipIndex];
+  clearInterval(loadingTipTimer);
+  loadingTipTimer=setInterval(()=>{
+    tipIndex=(tipIndex+1)%loadingTips.length;
+    $('loading-tip').textContent=loadingTips[tipIndex];
+  },4200);
+
+  const manager=new THREE.LoadingManager();
+  manager.onProgress=(_url,loaded,total)=>showLoadingProgress(total?loaded/total*100:0,loaded);
+  const run=async()=>{
+    try{
+      for(let index=0;index<loadingStages.length;index++){
+        const resource=`procedural://required/${index+1}`;
+        manager.itemStart(resource);
+        try{
+          await verifyLoadingStage(index);
+          manager.itemEnd(resource);
+        }catch(error){
+          manager.itemError(resource);
+          manager.itemEnd(resource);
+          throw error;
+        }
+      }
+      clearInterval(loadingTipTimer);
+      await new Promise(resolve=>setTimeout(resolve,300));
+      await enter_school();
+    }catch(error){
+      clearInterval(loadingTipTimer);
+      loadingLocked=false;
+      $('loading-error-message').textContent='We couldn’t finish preparing Paris. Check your connection or graphics support, then try again.';
+      $('loading-error').classList.remove('hidden');
+      $('loading-task').textContent='Loading interrupted — retry when ready';
+      console.error('Required scene preparation failed:',error);
     }
-  },120);
+  };
+  run();
 }
 async function enter_school(){
   const fade=$('scene-fade');
@@ -220,7 +289,8 @@ const startGameButton=$('start_game');
 if(startGameButton){
   startGameButton.remove();
 }
-$('continue-button').addEventListener('click',resumeGame);
+$('loading-retry').addEventListener('click',begin_new_game);
+$('continue-button')?.addEventListener('click',resumeGame);
 $('create-button').addEventListener('click',()=>{closeOverlays();createProfile();$('hud').classList.remove('hidden');});
 $('dialog-next').addEventListener('click',handleDialogNext);
 $('discovery-continue').addEventListener('click',prepareDiscovery);
