@@ -102,6 +102,43 @@ function interact(){if(!started)return;const target=closestTarget();if(!target){
  if(storyStep===4&&['Ladybug','Cat Noir'].includes(name)){finishEpisode();return;}showDialogue(name,'A strange day at school','Everyone is keeping an eye on the sky.','OK');}
 function handleDialogNext(){closeOverlays();if(storyStep===5){beginDiscovery();return;}}
 function jump(){if(!started||!onGround)return;jumpVelocity=7.1;onGround=false;}
+
+let resolveSceneReady;
+const sceneReadyPromise=new Promise(resolve=>{resolveSceneReady=resolve;});
+let sceneReady=false,lastFrameTime=performance.now();
+function gameLoop(now){
+  const dt=Math.min(.05,Math.max(0,(now-lastFrameTime)/1000));
+  lastFrameTime=now;
+  if(started){
+    const forward=(keys.w||keys.arrowup||keys.touch_forward?1:0)-(keys.s||keys.arrowdown||keys.touch_back?1:0);
+    const right=(keys.d||keys.arrowright||keys.touch_right?1:0)-(keys.a||keys.arrowleft||keys.touch_left?1:0);
+    const length=Math.hypot(forward,right)||1;
+    if(forward||right){
+      const speed=7.2*dt;
+      const moveX=(-Math.sin(camYaw)*forward+Math.cos(camYaw)*right)/length*speed;
+      const moveZ=(-Math.cos(camYaw)*forward-Math.sin(camYaw)*right)/length*speed;
+      player.position.x=THREE.MathUtils.clamp(player.position.x+moveX,-62,62);
+      player.position.z=THREE.MathUtils.clamp(player.position.z+moveZ,-42,38);
+      player.rotation.y=Math.atan2(moveX,moveZ)+Math.PI;
+    }
+    if(!onGround||player.position.y>0){
+      jumpVelocity-=19.6*dt;
+      player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);
+      if(player.position.y===0){jumpVelocity=0;onGround=true;}
+    }
+    abilityCooldown=Math.max(0,abilityCooldown-dt);
+    saveTimer+=dt;
+    if(saveTimer>=5){saveTimer=0;saveGame();}
+  }
+  for(const mote of motes){mote.position.y+=Math.sin(now*.0007+mote.userData.phase)*dt*.22;mote.position.x+=mote.userData.speed*dt*.16;if(mote.position.x>52)mote.position.x=-52;}
+  for(const cloud of clouds){cloud.position.x+=cloud.userData.speed*dt;if(cloud.position.x>78)cloud.position.x=-78;}
+  if(rain.visible){const positions=rainGeom.attributes.position;for(let i=0;i<rainCount;i++){const y=i*3+1;rainPos[y]-=24*dt;if(rainPos[y]<0)rainPos[y]=55;}positions.needsUpdate=true;}
+  cameraUpdate(dt);
+  renderer.render(scene,camera);
+  if(!sceneReady){sceneReady=true;resolveSceneReady();}
+  requestAnimationFrame(gameLoop);
+}
+requestAnimationFrame(gameLoop);
 function startNewGame(){profile={name:'Alex Morgan',personality:'Friendly',hair:'#34231f',outfit:'#263d65',miraculous:null,completed:0,met:[],rescued:0};started=false;transformed=false;$('name-input').value=profile.name;$('personality-input').value=profile.personality;$('outfit-input').selectedIndex=0;$('intro').classList.add('hidden');openOverlay('creation-overlay');}
 
 let loadingLocked=false;
@@ -126,14 +163,46 @@ function begin_new_game(){
     }
   },100);
 }
-function enter_school(){
-  const fade=$('scene-fade');fade.classList.add('active');
-  setTimeout(()=>{
-    $('loading-screen').classList.add('hidden');
-    startNewGame();
-    $('creation-overlay').classList.remove('hidden');
-    setTimeout(()=>{fade.classList.remove('active');loadingLocked=false;const button=$('start_game');button.disabled=false;button.style.pointerEvents='';},100);
-  },500);
+async function enter_school(){
+  const fade=$('scene-fade');
+  started=false;
+  if(document.readyState!=='complete')await new Promise(resolve=>addEventListener('load',resolve,{once:true}));
+  await sceneReadyPromise;
+
+  fade.classList.add('active');
+  await new Promise(resolve=>setTimeout(resolve,500));
+
+  $('loading-screen').classList.add('hidden');
+  player.position.set(0,0,13);
+  player.rotation.y=Math.PI;
+  transformed=false;
+  weatherActive=false;
+  rain.visible=false;
+  scene.background.set('#a9c2d4');
+  scene.fog.color.set('#a9c2d4');
+  scene.fog.density=.0036;
+  sun.intensity=3.2;
+  camYaw=0;camPitch=.22;
+  cameraUpdate(.016);
+
+  profile={name:'Alex Morgan',personality:'Friendly',hair:'#34231f',outfit:'#263d65',miraculous:null,completed:0,met:[],rescued:0};
+  storyStep=0;progress=0;started=false;
+  $('chapter-name').textContent='CHAPTER 1 • STORMY WEATHER';
+  $('intro').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  closeOverlays();
+  updateProfileUI();
+  setObjective('Meet Alya near the school gates','Your first day at Françoise Dupont is underway. Find Alya and say hello.',0,1);
+  populateEpisodes();
+  saveGame();
+
+  await new Promise(resolve=>setTimeout(resolve,100));
+  renderer.render(scene,camera);
+  fade.classList.remove('active');
+  await new Promise(resolve=>setTimeout(resolve,1000));
+  started=true;
+  showDialogue(profile.name,'Welcome to Françoise Dupont!','Alya is waiting near the school entrance. The wind feels strange, but you are ready to begin your first day.','LET’S GO');
+  loadingLocked=false;
 }
 
 const startGameButton=$('start_game');
@@ -153,5 +222,16 @@ $('episodes-button').addEventListener('click',()=>openOverlay('episodes-overlay'
 $('map-button').addEventListener('click',()=>openOverlay('map-overlay'));
 addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(key==='e')interact();if(key===' ' )jump();if(key==='q')transform();if(key==='f')doAbility();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+document.querySelectorAll('[data-move]').forEach(button=>{
+  const key=`touch_${button.dataset.move}`;
+  button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;button.setPointerCapture(e.pointerId);});
+  for(const eventName of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(eventName,()=>{keys[key]=false;});
+});
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(button.dataset.action==='interact')interact();
+  if(button.dataset.action==='jump')jump();
+}));
+addEventListener('blur',()=>Object.keys(keys).forEach(key=>keys[key]=false));
 $('transform-button')?.addEventListener('click',()=>{});
 populateEpisodes();cameraUpdate(1);renderer.render(scene,camera);
