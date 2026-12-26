@@ -48,10 +48,16 @@
         <button class="menu-button glass-card" id="episodes-button"><span>▤</span> EPISODES <kbd>J</kbd></button>
         <button class="menu-button glass-card" id="map-button"><span>⌖</span> CITY MAP <kbd>M</kbd></button>
       </div>
-      <div class="bottom-hint glass-card"><span class="hint-copy">WASD move · SHIFT sprint · SPACE jump ×2 · C climb / wall · G yo-yo swing · X staff vault · E interact</span></div>
+      <div class="bottom-hint glass-card"><span class="hint-copy">WASD move · SHIFT sprint · SPACE jump ×2 · C climb · E interact · F power (after transform) · G yo-yo (Tikki) · X staff (Plagg)</span></div>
       <div class="story-toast" id="story-toast"></div>
-      <div class="touch-controls" aria-label="Movement controls"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><button class="touch-action" data-action="interact" aria-label="Interact">E&nbsp; INTERACT</button><button class="touch-action touch-jump" data-action="jump" aria-label="Jump">↟</button></div>
-      <div class="touch-abilities" aria-label="Traversal controls"><button data-action="sprint">RUN</button><button data-action="climb">CLIMB</button><button data-action="yoyo">YO-YO</button><button data-action="staff">STAFF</button></div>
+      <div class="touch-joystick" id="touch-joystick" aria-label="Movement joystick"><div class="joystick-base"><div class="joystick-knob" id="joystick-knob"></div></div></div>
+      <div class="touch-actions" aria-label="Touch actions">
+        <button data-action="interact" aria-label="Interact">E</button>
+        <button data-action="climb" aria-label="Climb">↑</button>
+        <button data-action="tool" aria-label="Hero tool">◈</button>
+        <button data-action="power" aria-label="Hero power">✦</button>
+        <button class="touch-jump" data-action="jump" aria-label="Jump">↟</button>
+      </div>
     </section>
     <div class="overlay hidden" id="mission-overlay">
       <div class="modal-panel mission-panel">
