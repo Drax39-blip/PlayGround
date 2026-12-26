@@ -125,3 +125,10 @@
 
 @media(max-width:760px){.quest-card{top:70px;left:12px;width:min(160px,50vw);padding:7px 8px}.quest-card h2{font-size:10px}.mission-panel{width:min(440px,92vw);padding:22px 16px 16px}.mission-panel h2{font-size:25px}.mission-current{padding:10px 11px}.mission-current h3{font-size:16px}.mission-current>p{font-size:10px}}
 
+/* Traversal controls */
+.bottom-hint{max-width:94vw;justify-content:center}
+.touch-abilities{display:none;position:absolute;z-index:5;right:18px;bottom:126px;flex-direction:column;gap:6px;pointer-events:auto;touch-action:none}
+.touch-abilities button{width:58px;height:42px;border:1px solid #ffffff55;border-radius:13px;background:#172238cc;backdrop-filter:blur(8px);font-size:8px;font-weight:700;letter-spacing:.06em;box-shadow:0 6px 18px #0004}
+.touch-abilities button.active{background:#e6354a;border-color:#ffd4d9}
+@media (pointer:coarse),(max-width:760px){.touch-abilities{display:flex}}
+

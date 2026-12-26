@@ -23,18 +23,21 @@ function mat(color, roughness=.8, extra={}) { return new THREE.MeshStandardMater
 function box(parent,x,y,z,w,h,d,material,shadow=false) { const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m; }
 function sphere(parent,x,y,z,sx,sy,sz,material) { const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m; }
 function cylinder(parent,x,y,z,r1,r2,h,material,segments=12) { const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m; }
+const colliders=[];
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(240,260), mat('#d4c5ac')); ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-25);ground.receiveShadow=true;world.add(ground);
 // Courtyard paving, garden beds and a welcoming school facade.
 for(let x=-70;x<=70;x+=8) for(let z=-68;z<=36;z+=8) { const tile=box(world,x,-.035,z,7.88,.025,7.88,mat((Math.abs(x/8+z/8)%2)?'#d8ccb8':'#e2d5c1'));tile.receiveShadow=true; }
 const school=box(world,0,7,-54,70,14,9,mat('#d7c6a9'),true);box(world,0,14,-54,74,1,-1,mat('#a8514d'),true);
+colliders.push({minX:-35,maxX:35,minY:0,maxY:14,minZ:-58.5,maxZ:-49.5,kind:'school'});
 box(world,0,3,-49,12,6,1,mat('#53617a'),true);box(world,-22,5,-48.9,10,5,.5,mat('#8cabb1'));box(world,22,5,-48.9,10,5,.5,mat('#8cabb1'));
 for(let x=-31;x<=31;x+=6){box(world,x,7,-48.8,2.1,2.5,.3,mat('#f3e7d2'));box(world,x,7,-48.6,1.7,2.1,.08,mat('#a8c4ca'));}
 box(world,0,10,-48.8,17,1.6,.4,mat('#f1e2c9'));box(world,0,10,-48.55,13,.4,.1,mat('#7a4c4a'));
 for(const x of [-43,43]){box(world,x,3,-38,1.2,6,1.2,mat('#879a9b'),true);sphere(world,x,6.6,-38,1.1,1.1,1.1,mat('#5f866c'));}
-function building(x,z,w,d,h,variant=0){const colors=['#d9bda0','#c8aaa0','#d3c7b4','#bdaeb0','#e1c8a9'];const g=new THREE.Group();g.position.set(x,0,z);world.add(g);box(g,0,h/2,0,w,h,d,mat(colors[variant%colors.length]),true);box(g,0,h+.25,0,w+1,.5,d+1,mat(['#75595b','#56677a','#86644e'][variant%3]),true);for(let y=2.2;y<h-1;y+=3)for(let wx=-w/2+2;wx<w/2-1;wx+=3){box(g,wx,y,d/2+.03,1.15,1.4,.08,mat('#8fa9ad'));box(g,wx,y-.85,d/2+.08,1.35,.12,.15,mat('#f0e2ce'));}return g;}
+function building(x,z,w,d,h,variant=0){const colors=['#d9bda0','#c8aaa0','#d3c7b4','#bdaeb0','#e1c8a9'];const g=new THREE.Group();g.position.set(x,0,z);world.add(g);box(g,0,h/2,0,w,h,d,mat(colors[variant%colors.length]),true);box(g,0,h+.25,0,w+1,.5,d+1,mat(['#75595b','#56677a','#86644e'][variant%3]),true);for(let y=2.2;y<h-1;y+=3)for(let wx=-w/2+2;wx<w/2-1;wx+=3){box(g,wx,y,d/2+.03,1.15,1.4,.08,mat('#8fa9ad'));box(g,wx,y-.85,d/2+.08,1.35,.12,.15,mat('#f0e2ce'));}colliders.push({minX:x-w/2,maxX:x+w/2,minY:0,maxY:h+.5,minZ:z-d/2,maxZ:z+d/2,kind:'building'});return g;}
 for(let i=0;i<8;i++){building(-62+i*18,-83,15,12,18+(i%3)*5,i);building(-65+i*19,46,16,12,19+(i%4)*4,i+2);}
 function bench(x,z){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);box(g,0,.62,0,2.4,.18,.65,mat('#785744'));box(g,0,1.05,-.24,2.4,.75,.16,mat('#785744'));for(const dx of [-.85,.85]){box(g,dx,.32,0,.12,.65,.14,materials.dark);box(g,dx,.73,-.22,.12,.65,.13,materials.dark);}}
-function lamp(x,z){cylinder(world,x,2.3,z,.075,.09,4.6,materials.dark,10);sphere(world,x,4.65,z,.25,.25,.25,mat('#ffe5a7',.3,{emissive:'#ffbc68',emissiveIntensity:.65}));}
+const grappleAnchors=[];
+function lamp(x,z){cylinder(world,x,2.3,z,.075,.09,4.6,materials.dark,10);sphere(world,x,4.65,z,.25,.25,.25,mat('#ffe5a7',.3,{emissive:'#ffbc68',emissiveIntensity:.65}));grappleAnchors.push(new THREE.Vector3(x,4.65,z));}
 [[-13,12],[13,12],[-26,0],[26,-4],[-24,32],[24,32]].forEach(([x,z])=>bench(x,z));[[-18,4],[18,4],[-29,-8],[29,5],[-40,-10],[40,10]].forEach(([x,z])=>lamp(x,z));
 function shop(x,z,color,label){const g=building(x,z,11,9,10,Math.floor(Math.abs(x))%5);box(g,0,1.8,4.65,7,2.6,.38,mat(color),true);box(g,0,3.35,4.75,8,.35,.55,mat('#f3e5d0'));box(g,0,4.25,4.62,5,.75,.35,mat('#283248'));const sign=box(g,0,4.25,4.83,3.1,.3,.05,mat('#f2e5d0'));}
 shop(-35,-15,'#af5c52','BOULANGERIE');shop(36,-13,'#56736b','FLEURISTE');shop(-35,14,'#5b6989','LIBRAIRIE');shop(36,15,'#9b7955','CAFÉ');
@@ -54,8 +57,18 @@ for(let i=0;i<8;i++){const c=new THREE.Group();c.position.set((Math.random()-.5)
 const rainGeom=new THREE.BufferGeometry(),rainCount=700,rainPos=new Float32Array(rainCount*3);
 for(let i=0;i<rainCount;i++){rainPos[i*3]=(Math.random()-.5)*120;rainPos[i*3+1]=Math.random()*55;rainPos[i*3+2]=(Math.random()-.5)*120;}rainGeom.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
 const rain=new THREE.Points(rainGeom,new THREE.PointsMaterial({color:'#d9e8ff',size:.09,transparent:true,opacity:.68}));scene.add(rain);rain.visible=false;
-const cameraTarget=new THREE.Vector3(0,1,13);let camYaw=0,camPitch=.22,dragging=false,lastX=0,lastY=0;let running=false,transformed=false,weatherActive=false,storyStep=0,progress=0,started=false,audioOn=false;const keys={};
-function cameraUpdate(dt){const target=new THREE.Vector3(player.position.x,1.25,player.position.z);cameraTarget.lerp(target,1-Math.exp(-4*dt));const distance=13,horizontal=Math.cos(camPitch)*distance;camera.position.set(cameraTarget.x+Math.sin(camYaw)*horizontal,cameraTarget.y+Math.sin(camPitch)*distance+3.1,cameraTarget.z+Math.cos(camYaw)*horizontal);camera.lookAt(cameraTarget.x,cameraTarget.y+1,cameraTarget.z);}
+const cameraTarget=new THREE.Vector3(0,1.25,13);let camYaw=0,camPitch=.22,dragging=false,lastX=0,lastY=0;let transformed=false,weatherActive=false,storyStep=0,progress=0,started=false,audioOn=false;const keys={};
+const PLAYER_RADIUS=.42,PLAYER_HEIGHT=2.45,STEP_HEIGHT=.5,playerBaseScale=1.04,WORLD_BOUNDS={minX:-78,maxX:78,minZ:-72,maxZ:56};
+const physics={velocity:new THREE.Vector3(),vy:0,onGround:true,groundY:0,jumpsLeft:2,coyote:0,jumpBuffer:0,climb:null,wall:null,wallSlide:false,swing:null,staffTime:0,staffCooldown:0,landing:0,airTime:0,wallJumpLock:0,moveBlend:0,climbPhase:0};
+const traversalLineGeom=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+const traversalLine=new THREE.Line(traversalLineGeom,new THREE.LineBasicMaterial({color:'#ec3e54',transparent:true,opacity:.92}));
+traversalLine.frustumCulled=false;traversalLine.visible=false;scene.add(traversalLine);
+const anchorMarker=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:'#ffdf9b',emissive:'#ffb84d',emissiveIntensity:.9}));
+anchorMarker.visible=false;scene.add(anchorMarker);
+const staffMesh=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1,8),new THREE.MeshStandardMaterial({color:'#1a1e2d',roughness:.35,metalness:.55,emissive:'#d7c34b',emissiveIntensity:.16}));
+staffMesh.castShadow=true;staffMesh.visible=false;scene.add(staffMesh);
+function cameraForward2D(){return new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));}
+function cameraUpdate(dt){const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z);cameraTarget.lerp(target,1-Math.exp(-4*dt));const distance=13,horizontal=Math.cos(camPitch)*distance;camera.position.set(cameraTarget.x+Math.sin(camYaw)*horizontal,cameraTarget.y+Math.sin(camPitch)*distance+3.1,cameraTarget.z+Math.cos(camYaw)*horizontal);camera.lookAt(cameraTarget.x,cameraTarget.y+1,cameraTarget.z);}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);}addEventListener('resize',resize);
 canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);canvas.addEventListener('pointermove',e=>{if(!dragging)return;camYaw-=(e.clientX-lastX)*.004;camPitch=Math.max(-.04,Math.min(.5,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY;});
 
@@ -71,8 +84,8 @@ const miraculousPool=[
  {name:'Tiger Miraculous',kwami:'Roaar',power:'Clout',color:'#d58242',hero:'Tigress',line:'Your strength is greatest when guided by kindness.'}
 ];
 let profile={name:'Alex Morgan',personality:'Friendly',hair:'#34231f',outfit:'#263d65',miraculous:null,completed:0,met:[],rescued:0};
-let markers=[],nearby=null,jumpVelocity=0,onGround=true,abilityCooldown=0,saveTimer=0,heroActors=[];
-function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({...profile,position:{x:player.position.x,z:player.position.z},storyStep,progress,transformed}));}catch(e){console.warn('Save unavailable',e);}}
+let markers=[],nearby=null,abilityCooldown=0,saveTimer=0,heroActors=[];
+function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({...profile,position:{x:player.position.x,y:player.position.y,z:player.position.z},storyStep,progress,transformed}));}catch(e){console.warn('Save unavailable',e);}}
 function loadGame(){try{const data=JSON.parse(localStorage.getItem(saveKey)||'null');if(data&&typeof data==='object'){profile={...profile,...data,met:Array.isArray(data.met)?data.met:[]};storyStep=data.storyStep||0;progress=data.progress||0;transformed=!!data.transformed;return true;}}catch(e){console.warn('Could not read save',e);}return false;}
 function showToast(text){$('toast-text').textContent=String(text).toUpperCase();$('toast').classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$('toast').classList.remove('show'),2300);}
 function storyMessage(text){const el=$('story-toast');el.textContent=text;el.classList.add('show');clearTimeout(storyMessage.timer);storyMessage.timer=setTimeout(()=>el.classList.remove('show'),3200);}
@@ -91,8 +104,8 @@ function beginDiscovery(){if(!profile.miraculous){profile.miraculous=miraculousP
 function prepareDiscovery(){closeOverlays();const m=profile.miraculous;$('transform-title').innerHTML=`Meet <em>${m.kwami}.</em>`;$('transform-copy').textContent=`Your ${m.name} is bound to ${m.kwami}. The special ability is ${m.power}. “${m.line}”`;openOverlay('transform-overlay');}
 function transform(){if(!profile.miraculous){showToast('Your story has not revealed the Miraculous yet');return;}transformed=!transformed;const outfit=transformed?profile.miraculous.color:profile.outfit;player.children[0].material.color.set(outfit);player.children[5].material.color.set(outfit);player.children[6].material.color.set(outfit);updateProfileUI();showToast(transformed?`${profile.miraculous.hero} transformation complete`:'Returned to civilian form');storyMessage(transformed?`${profile.miraculous.kwami}: ${profile.miraculous.power}!`:'Secret identity restored');saveGame();}
 function doAbility(){if(!transformed||!profile.miraculous){showToast('Transform first to use your special ability');return;}if(abilityCooldown>0){showToast(`Ability recharging • ${Math.ceil(abilityCooldown)}s`);return;}abilityCooldown=18;showToast(`${profile.miraculous.power} activated`);storyMessage(`${profile.miraculous.kwami}: You’ve got this!`);const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.09,8,42),new THREE.MeshBasicMaterial({color:profile.miraculous.color,transparent:true,opacity:.9}));ring.rotation.x=Math.PI/2;ring.position.set(player.position.x,.35,player.position.z);scene.add(ring);let elapsed=0;const tick=()=>{elapsed+=.04;ring.scale.setScalar(1+elapsed*1.7);ring.material.opacity=Math.max(0,.9-elapsed*.6);if(elapsed<1.4)requestAnimationFrame(tick);else{scene.remove(ring);ring.geometry.dispose();ring.material.dispose();}};tick();}
-function createProfile(){profile.name=$('name-input').value.trim().slice(0,18)||'Alex Morgan';profile.personality=$('personality-input').value;profile.outfit=$('outfit-input').value;profile.hair=document.querySelector('.swatch.selected')?.dataset.color||'#34231f';player.children[0].material.color.set(profile.outfit);player.children[5].material.color.set(profile.outfit);player.children[6].material.color.set(profile.outfit);player.children[2].material.color.set(profile.hair);player.position.set(0,0,13);$('intro').classList.add('hidden');$('hud').classList.remove('hidden');closeOverlays();started=true;storyStep=0;progress=0;profile.met=[];profile.rescued=0;profile.completed=0;profile.miraculous=null;transformed=false;addClueMarkers();updateProfileUI();$('chapter-name').textContent='THE FIRST DAY';setObjective('Meet Alya near the school gates','Your first day at Françoise Dupont is underway. Find Alya and say hello.',0,1);showDialogue(profile.name,'Welcome to Françoise Dupont!','Alya waves from the courtyard. The sky is bright, but a strange breeze is picking up. Head over and introduce yourself.','LET’S GO');populateEpisodes();saveGame();}
-function resumeGame(){if(!loadGame()){showToast('No saved adventure yet — start a new story first');return;}$('intro').classList.add('hidden');$('hud').classList.remove('hidden');started=true;if(profile.position)player.position.set(profile.position.x||0,0,profile.position.z??13);if(profile.outfit){player.children[0].material.color.set(transformed?profile.miraculous?.color||profile.outfit:profile.outfit);player.children[5].material.color.copy(player.children[0].material.color);player.children[6].material.color.copy(player.children[0].material.color);}updateProfileUI();if(storyStep>=2&&storyStep<5)addClueMarkers();if(storyStep>=3){weatherActive=true;rain.visible=true;scene.background.set('#71849a');scene.fog.color.set('#71849a');scene.fog.density=.009;sun.intensity=1.35;cloudMat.opacity=.94;$('weather-name').textContent='STORM APPROACHING';}else{$('weather-name').textContent='CLEAR SKIES';}populateEpisodes();const objectives=[['Meet Alya near the school gates','Find Alya and introduce yourself.',0,1],['Say hello to your classmates','Meet Marinette and Adrien in the courtyard.',profile.met.filter(n=>n!=='Alya Césaire').length,2],['Investigate the strange weather','Find the three unusual signs around the courtyard.',progress,3],['Help classmates find shelter','Check in with two classmates around the courtyard.',profile.rescued,2],['Watch the heroes protect Paris','Head toward Ladybug and Cat Noir near the school entrance.',1,1],['The storm has passed','Your new adventure is waiting.',1,1]];setObjective(...objectives[Math.min(storyStep,5)]);if(storyStep>=4)spawnHeroes();storyMessage('Adventure resumed');}
+function createProfile(){profile.name=$('name-input').value.trim().slice(0,18)||'Alex Morgan';profile.personality=$('personality-input').value;profile.outfit=$('outfit-input').value;profile.hair=document.querySelector('.swatch.selected')?.dataset.color||'#34231f';player.children[0].material.color.set(profile.outfit);player.children[5].material.color.set(profile.outfit);player.children[6].material.color.set(profile.outfit);player.children[2].material.color.set(profile.hair);player.position.set(0,0,13);player.rotation.y=Math.PI;resetMovementState();physics.onGround=true;cameraTarget.set(0,1.25,13);$('intro').classList.add('hidden');$('hud').classList.remove('hidden');closeOverlays();started=true;storyStep=0;progress=0;profile.met=[];profile.rescued=0;profile.completed=0;profile.miraculous=null;transformed=false;addClueMarkers();updateProfileUI();$('chapter-name').textContent='THE FIRST DAY';setObjective('Meet Alya near the school gates','Your first day at Françoise Dupont is underway. Find Alya and say hello.',0,1);showDialogue(profile.name,'Welcome to Françoise Dupont!','Alya waves from the courtyard. The sky is bright, but a strange breeze is picking up. Head over and introduce yourself.','LET’S GO');populateEpisodes();saveGame();}
+function resumeGame(){if(!loadGame()){showToast('No saved adventure yet — start a new story first');return;}$('intro').classList.add('hidden');$('hud').classList.remove('hidden');started=true;resetMovementState();if(profile.position)player.position.set(profile.position.x||0,profile.position.y||0,profile.position.z??13);cameraTarget.set(player.position.x,player.position.y+1.25,player.position.z);if(profile.outfit){player.children[0].material.color.set(transformed?profile.miraculous?.color||profile.outfit:profile.outfit);player.children[5].material.color.copy(player.children[0].material.color);player.children[6].material.color.copy(player.children[0].material.color);}updateProfileUI();if(storyStep>=2&&storyStep<5)addClueMarkers();if(storyStep>=3){weatherActive=true;rain.visible=true;scene.background.set('#71849a');scene.fog.color.set('#71849a');scene.fog.density=.009;sun.intensity=1.35;cloudMat.opacity=.94;$('weather-name').textContent='STORM APPROACHING';}else{$('weather-name').textContent='CLEAR SKIES';}populateEpisodes();const objectives=[['Meet Alya near the school gates','Find Alya and introduce yourself.',0,1],['Say hello to your classmates','Meet Marinette and Adrien in the courtyard.',profile.met.filter(n=>n!=='Alya Césaire').length,2],['Investigate the strange weather','Find the three unusual signs around the courtyard.',progress,3],['Help classmates find shelter','Check in with two classmates around the courtyard.',profile.rescued,2],['Watch the heroes protect Paris','Head toward Ladybug and Cat Noir near the school entrance.',1,1],['The storm has passed','Your new adventure is waiting.',1,1]];setObjective(...objectives[Math.min(storyStep,5)]);if(storyStep>=4)spawnHeroes();storyMessage('Adventure resumed');}
 function populateEpisodes(){const list=$('episode-list');list.innerHTML='';episodeTitles.forEach((title,i)=>{const unlocked=i<=profile.completed;const tile=document.createElement('button');tile.className=`episode-tile ${i===0?'current':''} ${unlocked?'':'locked'}`;tile.innerHTML=`<b>${String(i+1).padStart(2,'0')} ${unlocked?'✦':'🔒'}</b><span>${title}</span>`;tile.disabled=!unlocked;tile.addEventListener('click',()=>{closeOverlays();if(i===0){showToast('Stormy Weather is ready to replay');}});list.appendChild(tile);});}
 function closestTarget(){let best=null,bestDist=3.35;for(const obj of interactables){if(!obj.visible)continue;const d=player.position.distanceTo(obj.position);if(d<bestDist){best=obj;bestDist=d;}}for(const npc of npcs){const d=player.position.distanceTo(npc.position);if(d<bestDist){best=npc;bestDist=d;}}for(const hero of heroActors){const d=player.position.distanceTo(hero.position);if(d<bestDist){best=hero;bestDist=d;}}return best;}
 function interact(){if(!started)return;const target=closestTarget();if(!target){showToast('Move closer to a classmate or glowing clue');return;}if(target.userData.kind==='marker'){removeMarker(target);if(storyStep===2){progress++;setObjective('Investigate the strange weather','Find the three unusual signs around the courtyard.',progress,3);if(progress>=3)startStorm();}return;}const name=target.userData.name;
@@ -101,7 +114,312 @@ function interact(){if(!started)return;const target=closestTarget();if(!target){
  if(storyStep===3&&target!==player){if(!target.userData.rescued){target.userData.rescued=true;profile.rescued++;target.position.x+=target.position.x>0?1.5:-1.5;setObjective('Help classmates find shelter','Check in with two classmates around the courtyard.',profile.rescued,2);showDialogue(name==='Classmate'?'Classmate':name,'Thanks for checking on us!','We’re heading inside. The heroes are dealing with the storm—everyone should stay clear of the gates.','KEEP GOING');if(profile.rescued>=2){storyStep=4;spawnHeroes();setObjective('Watch the heroes protect Paris','Head toward Ladybug and Cat Noir near the school entrance.',1,1);}}return;}
  if(storyStep===4&&['Ladybug','Cat Noir'].includes(name)){finishEpisode();return;}showDialogue(name,'A strange day at school','Everyone is keeping an eye on the sky.','OK');}
 function handleDialogNext(){closeOverlays();if(storyStep===5){beginDiscovery();return;}}
-function jump(){if(!started||!onGround)return;jumpVelocity=7.1;onGround=false;}
+function approachValue(current,target,maxDelta){return current<target?Math.min(current+maxDelta,target):Math.max(current-maxDelta,target);}
+function lerpAngle(a,b,t){let d=((b-a+Math.PI)%(Math.PI*2))-Math.PI;if(d<-Math.PI)d+=Math.PI*2;return a+d*t;}
+function resolvePlayerRotation(dx,dz,dt){if(Math.hypot(dx,dz)<.01)return;const target=Math.atan2(dx,dz)+Math.PI;player.rotation.y=lerpAngle(player.rotation.y,target,1-Math.exp(-14*dt));}
+function readMoveInput(){
+  const forward=(keys.w||keys.arrowup||keys.touch_forward?1:0)-(keys.s||keys.arrowdown||keys.touch_back?1:0);
+  const right=(keys.d||keys.arrowright||keys.touch_right?1:0)-(keys.a||keys.arrowleft||keys.touch_left?1:0);
+  const inputDir=new THREE.Vector3();
+  if(forward||right){const f=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));const r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));inputDir.addScaledVector(f,forward).addScaledVector(r,right).normalize();}
+  return {forward,right,inputDir,sprint:!!(keys.shift||keys.touch_sprint)};
+}
+function supportAt(x,z,maxHeight){
+  let height=0,collider=null;
+  for(const c of colliders){
+    if(x>c.minX-PLAYER_RADIUS*.55&&x<c.maxX+PLAYER_RADIUS*.55&&z>c.minZ-PLAYER_RADIUS*.55&&z<c.maxZ+PLAYER_RADIUS*.55&&c.maxY<=maxHeight+.05&&c.maxY>height){height=c.maxY;collider=c;}
+  }
+  return {height,collider};
+}
+function findNearWall(maxDist=.72){
+  const pos=player.position;let best=null;
+  for(const c of colliders){
+    if(pos.y>=c.maxY-.06||pos.y+PLAYER_HEIGHT<c.minY)continue;
+    const nx=THREE.MathUtils.clamp(pos.x,c.minX,c.maxX),nz=THREE.MathUtils.clamp(pos.z,c.minZ,c.maxZ);
+    let dx=pos.x-nx,dz=pos.z-nz,dist=Math.hypot(dx,dz);
+    if(dist>maxDist)continue;
+    if(dist<.0001){const dl=pos.x-c.minX,dr=c.maxX-pos.x,db=pos.z-c.minZ,df=c.maxZ-pos.z;const m=Math.min(dl,dr,db,df);if(m===dl){dx=-1;dz=0;}else if(m===dr){dx=1;dz=0;}else if(m===db){dx=0;dz=-1;}else{dx=0;dz=1;}}
+    else{dx/=dist;dz/=dist;}
+    const normal=new THREE.Vector3(dx,0,dz);
+    if(!best||dist<best.dist)best={collider:c,normal,dist,nx,nz};
+  }
+  return best;
+}
+function moveHorizontalAxis(axis,amount){
+  if(!amount)return false;
+  const pos=player.position;let hit=false;
+  pos[axis]+=amount;
+  for(const c of colliders){
+    if(pos.y>=c.maxY-.12||pos.y+PLAYER_HEIGHT<=c.minY+.05)continue;
+    if(pos.x<=c.minX-PLAYER_RADIUS||pos.x>=c.maxX+PLAYER_RADIUS||pos.z<=c.minZ-PLAYER_RADIUS||pos.z>=c.maxZ+PLAYER_RADIUS)continue;
+    if(axis==='x'){
+      pos.x=amount>0?c.minX-PLAYER_RADIUS:c.maxX+PLAYER_RADIUS;
+      physics.velocity.x=0;
+      physics.wall={collider:c,normal:new THREE.Vector3(amount>0?-1:1,0,0)};
+    }else{
+      pos.z=amount>0?c.minZ-PLAYER_RADIUS:c.maxZ+PLAYER_RADIUS;
+      physics.velocity.z=0;
+      physics.wall={collider:c,normal:new THREE.Vector3(0,0,amount>0?-1:1)};
+    }
+    hit=true;
+  }
+  return hit;
+}
+function triggerLanding(impact){
+  physics.landing=Math.min(.9,Math.max(.25,(impact-2.5)/10));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.32,.42,24),new THREE.MeshBasicMaterial({color:'#f8e7c8',transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(player.position.x,player.position.y+.03,player.position.z);scene.add(ring);
+  let elapsed=0;
+  const tick=()=>{elapsed+=.045;ring.scale.setScalar(1+elapsed*4.2);ring.material.opacity=Math.max(0,.6-elapsed*1.3);if(elapsed<.48)requestAnimationFrame(tick);else{scene.remove(ring);ring.geometry.dispose();ring.material.dispose();}};
+  tick();
+}
+function resetMovementState(){
+  physics.velocity.set(0,0,0);physics.vy=0;physics.onGround=false;physics.groundY=0;physics.jumpsLeft=1;physics.coyote=0;physics.jumpBuffer=0;physics.climb=null;physics.wall=null;physics.wallSlide=false;physics.swing=null;physics.staffTime=0;physics.staffCooldown=0;physics.landing=0;physics.airTime=0;physics.wallJumpLock=0;physics.moveBlend=0;physics.climbPhase=0;
+  traversalLine.visible=false;anchorMarker.visible=false;staffMesh.visible=false;
+  player.scale.setScalar(playerBaseScale);
+  player.children.forEach((child,index)=>{if(index>=3)child.rotation.x=0;});
+}
+function jump(){if(!started)return;physics.jumpBuffer=.14;}
+function performGroundJump(doubleJump=false){
+  if(doubleJump){physics.vy=8.9;physics.jumpsLeft=Math.max(0,physics.jumpsLeft-1);showToast('Double jump');}
+  else physics.vy=9.6;
+  physics.onGround=false;physics.coyote=0;physics.airTime=0;physics.climb=null;physics.wallSlide=false;physics.landing=0;
+}
+function performWallJump(){
+  const wall=physics.wall||physics.climb;if(!wall)return;
+  const n=wall.normal;
+  physics.velocity.x=n.x*8.2+physics.velocity.x*.15;
+  physics.velocity.z=n.z*8.2+physics.velocity.z*.15;
+  physics.vy=8.7;physics.onGround=false;physics.coyote=0;physics.climb=null;physics.wallSlide=false;physics.wallJumpLock=.16;physics.jumpsLeft=1;physics.airTime=0;
+  resolvePlayerRotation(n.x,n.z,.2);
+}
+function mantle(collider,normal){
+  const pos=player.position;
+  pos.y=collider.maxY;
+  pos.x=THREE.MathUtils.clamp(pos.x-normal.x*(PLAYER_RADIUS+.32),collider.minX+.15,collider.maxX-.15);
+  pos.z=THREE.MathUtils.clamp(pos.z-normal.z*(PLAYER_RADIUS+.32),collider.minZ+.15,collider.maxZ-.15);
+  physics.climb=null;physics.onGround=true;physics.groundY=collider.maxY;physics.vy=0;physics.velocity.set(0,0,0);physics.jumpsLeft=1;physics.wallSlide=false;physics.landing=.45;
+  triggerLanding(4.5);
+}
+function updateClimbing(dt,forward,right){
+  const climb=physics.climb;if(!climb)return false;
+  const near=findNearWall(1.05);
+  if(!near||near.collider!==climb.collider||!(keys.c||keys.touch_climb)){physics.climb=null;return false;}
+  const tangent=new THREE.Vector3(-near.normal.z,0,near.normal.x);
+  const camRight=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
+  const lateral=camRight.dot(tangent)*right;
+  player.position.addScaledVector(tangent,lateral*2.3*dt);
+  let vertical=0;if(forward>0)vertical=3.1;else if(forward<0)vertical=-3.2;
+  player.position.y=Math.max(0,player.position.y+vertical*dt);
+  const after=findNearWall(1.1);
+  if(!after||after.collider!==climb.collider){physics.climb=null;return false;}
+  player.position.x=after.nx+after.normal.x*(PLAYER_RADIUS+.03);
+  player.position.z=after.nz+after.normal.z*(PLAYER_RADIUS+.03);
+  physics.climbPhase+=dt*(2.4+Math.abs(vertical)+Math.abs(lateral)*2);
+  resolvePlayerRotation(-after.normal.x,-after.normal.z,dt);
+  if(forward>0&&player.position.y+1.9>=after.collider.maxY){mantle(after.collider,after.normal);return true;}
+  if(player.position.y<=0&&vertical<0){player.position.y=0;physics.climb=null;physics.onGround=true;physics.groundY=0;return true;}
+  physics.velocity.set(0,0,0);physics.vy=0;physics.onGround=false;physics.airTime=0;
+  return true;
+}
+function findGrappleAnchor(){
+  const origin=new THREE.Vector3(player.position.x,player.position.y+1.4,player.position.z);
+  const forward=cameraForward2D();let best=null,bestScore=Infinity;
+  const candidates=[];
+  for(const point of grappleAnchors)candidates.push(point);
+  for(const c of colliders){candidates.push(new THREE.Vector3(c.minX,c.maxY,c.minZ),new THREE.Vector3(c.maxX,c.maxY,c.minZ),new THREE.Vector3(c.minX,c.maxY,c.maxZ),new THREE.Vector3(c.maxX,c.maxY,c.maxZ));}
+  for(const point of candidates){
+    const dx=point.x-origin.x,dz=point.z-origin.z,horiz=Math.hypot(dx,dz);
+    if(horiz<2.5||horiz>36)continue;
+    const dy=point.y-origin.y;
+    if(dy<1||dy>20)continue;
+    const dot=(dx*forward.x+dz*forward.z)/horiz;
+    if(dot<0.12)continue;
+    const dist=Math.hypot(horiz,dy);
+    const score=dist*(1.45-dot)+Math.abs(dy-horiz*.45)*.6;
+    if(score<bestScore){bestScore=score;best=point.clone();}
+  }
+  return best;
+}
+function endSwing(boost=false){
+  if(!physics.swing)return;
+  physics.swing=null;traversalLine.visible=false;anchorMarker.visible=false;
+  if(boost){physics.vy+=3.6;physics.jumpsLeft=Math.max(physics.jumpsLeft,1);}
+  physics.airTime=0;
+}
+function toggleGrapple(){
+  if(!started)return;
+  if(physics.swing){endSwing(false);return;}
+  if(physics.climb)physics.climb=null;
+  const anchor=findGrappleAnchor();
+  if(!anchor){showToast('No swing anchor in range');return;}
+  const hand=new THREE.Vector3(player.position.x,player.position.y+1.4,player.position.z);
+  physics.swing={anchor,length:Math.max(2.8,Math.min(20,hand.distanceTo(anchor)))};
+  physics.onGround=false;physics.coyote=0;physics.climb=null;physics.wallSlide=false;physics.landing=0;physics.jumpsLeft=1;
+  const f=cameraForward2D();
+  physics.velocity.x+=f.x*4.2;physics.velocity.z+=f.z*4.2;physics.vy=Math.max(physics.vy,4.2);
+  resolvePlayerRotation(f.x,f.z,.2);
+  traversalLine.visible=true;anchorMarker.visible=true;
+  showToast('Yo-yo swing');
+}
+function updateSwing(dt,inputDir,sprint){
+  const swing=physics.swing;if(!swing)return;
+  const anchor=swing.anchor,pos=player.position;
+  physics.vy-=22*dt;
+  const pumping=inputDir.lengthSq()>.01;
+  swing.length=Math.max(4.2,swing.length-(pumping?(sprint?5.2:3.6):1.1)*dt);
+  const pump=(sprint?18:14)*dt;
+  physics.velocity.x+=inputDir.x*pump;physics.velocity.z+=inputDir.z*pump;
+  physics.velocity.x*=Math.pow(.997,dt*60);physics.velocity.z*=Math.pow(.997,dt*60);
+  const prevY=pos.y;
+  pos.x+=physics.velocity.x*dt;pos.y+=physics.vy*dt;pos.z+=physics.velocity.z*dt;
+  const ox=pos.x-anchor.x,oy=pos.y+1.4-anchor.y,oz=pos.z-anchor.z;
+  const len=Math.hypot(ox,oy,oz);
+  if(len>swing.length){
+    const scale=swing.length/len;
+    pos.x=anchor.x+ox*scale;pos.y=anchor.y+oy*scale-1.4;pos.z=anchor.z+oz*scale;
+    const nx=ox/len,ny=oy/len,nz=oz/len;
+    const radial=physics.velocity.x*nx+physics.vy*ny+physics.velocity.z*nz;
+    if(radial>0){physics.velocity.x-=radial*nx;physics.vy-=radial*ny;physics.velocity.z-=radial*nz;}
+  }
+  if(len<1.1){endSwing(false);return;}
+  if(physics.vy<=0){
+    let landY=null;
+    for(const c of colliders){
+      if(pos.x>c.minX-PLAYER_RADIUS*.55&&pos.x<c.maxX+PLAYER_RADIUS*.55&&pos.z>c.minZ-PLAYER_RADIUS*.55&&pos.z<c.maxZ+PLAYER_RADIUS*.55&&prevY>=c.maxY-.35&&pos.y<=c.maxY&&(landY===null||c.maxY>landY))landY=c.maxY;
+    }
+    if(pos.y<=0&&(landY===null||landY<0))landY=0;
+    if(landY!==null){
+      const impact=Math.max(4,Math.abs(physics.vy));endSwing(false);pos.y=landY;physics.vy=0;physics.onGround=true;physics.groundY=landY;physics.jumpsLeft=1;physics.wallSlide=false;physics.airTime=0;triggerLanding(impact);return;
+    }
+  }
+  const speed=Math.hypot(physics.velocity.x,physics.velocity.z);if(speed>.4)resolvePlayerRotation(physics.velocity.x,physics.velocity.z,dt);
+}
+function staffVault(){
+  if(!started||physics.staffCooldown>0)return;
+  if(physics.swing)endSwing(false);
+  if(physics.climb)physics.climb=null;
+  const {inputDir}=readMoveInput();
+  const dir=inputDir.lengthSq()>.01?inputDir.clone():cameraForward2D();
+  resolvePlayerRotation(dir.x,dir.z,.25);
+  const nearWall=physics.wall||findNearWall(.85);
+  if(nearWall&&!physics.onGround){
+    physics.velocity.x=nearWall.normal.x*9+dir.x*2.2;physics.velocity.z=nearWall.normal.z*9+dir.z*2.2;physics.vy=10.4;
+  }else{
+    const speed=Math.hypot(physics.velocity.x,physics.velocity.z);
+    const boost=7.8+Math.min(speed,10.4)*.35;
+    physics.velocity.x=dir.x*boost;physics.velocity.z=dir.z*boost;physics.vy=Math.max(physics.vy,9.8);
+  }
+  physics.onGround=false;physics.coyote=0;physics.jumpsLeft=Math.max(physics.jumpsLeft,1);physics.wallSlide=false;physics.staffTime=.48;physics.staffCooldown=.62;physics.airTime=0;
+  showToast('Staff vault');
+}
+function updateTraversalVisuals(){
+  if(physics.swing){
+    const hand=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);
+    const attr=traversalLine.geometry.attributes.position;
+    attr.setXYZ(0,hand.x,hand.y,hand.z);attr.setXYZ(1,physics.swing.anchor.x,physics.swing.anchor.y,physics.swing.anchor.z);attr.needsUpdate=true;
+    traversalLine.visible=true;anchorMarker.visible=true;anchorMarker.position.copy(physics.swing.anchor);
+  }else{traversalLine.visible=false;anchorMarker.visible=false;}
+  if(physics.staffTime>0){
+    const dir=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
+    const start=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z);
+    const end=start.clone().addScaledVector(dir,1.15);end.y=Math.max(0,player.position.y-1.1);
+    const mid=start.clone().add(end).multiplyScalar(.5),len=start.distanceTo(end);
+    staffMesh.position.copy(mid);staffMesh.scale.set(1,Math.max(.1,len),1);staffMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(start).normalize());staffMesh.visible=true;
+  }else staffMesh.visible=false;
+}
+function updatePlayerAnimation(dt,now){
+  const speed=Math.hypot(physics.velocity.x,physics.velocity.z),moving=speed>.35,sprinting=speed>7.2;
+  const legs=[player.children[3],player.children[4]],arms=[player.children[5],player.children[6]];
+  let legL=0,legR=0,armL=0,armR=0;
+  if(physics.climb){
+    const phase=physics.climbPhase;legL=Math.sin(phase)*.45;legR=-Math.sin(phase)*.45;armL=-Math.sin(phase)*.6-.3;armR=Math.sin(phase)*.6-.3;
+  }else if(physics.swing){
+    const t=now*.004;legL=.35+Math.sin(t)*.18;legR=.25-Math.sin(t)*.18;armL=-1.1;armR=-1.1;
+  }else if(!physics.onGround){
+    const rising=physics.vy>0;legL=rising?-.28:.22;legR=rising?.28:.15;armL=rising?-1:-.45;armR=rising?-1:-.45;
+  }else if(moving){
+    const phase=now*.001*(sprinting?12:8.5)*Math.min(1.25,speed/6.2),amp=Math.min(1,speed/10.4)*(sprinting?.72:.48);
+    legL=Math.sin(phase)*amp;legR=-Math.sin(phase)*amp;armL=-Math.sin(phase)*amp*.85;armR=Math.sin(phase)*amp*.85;
+  }
+  const k=1-Math.exp(-13*dt);
+  legs[0].rotation.x+=(legL-legs[0].rotation.x)*k;legs[1].rotation.x+=(legR-legs[1].rotation.x)*k;
+  arms[0].rotation.x+=(armL-arms[0].rotation.x)*k;arms[1].rotation.x+=(armR-arms[1].rotation.x)*k;
+  const squash=physics.landing;
+  player.scale.set(playerBaseScale*(1+squash*.1),playerBaseScale*(1-squash*.18),playerBaseScale*(1+squash*.1));
+}
+function updatePlayerMovement(dt,now){
+  physics.jumpBuffer=Math.max(0,physics.jumpBuffer-dt);
+  physics.coyote=Math.max(0,physics.coyote-dt);
+  physics.staffCooldown=Math.max(0,physics.staffCooldown-dt);
+  physics.wallJumpLock=Math.max(0,physics.wallJumpLock-dt);
+  physics.landing=Math.max(0,physics.landing-dt*3.2);
+  if(physics.staffTime>0)physics.staffTime=Math.max(0,physics.staffTime-dt);
+  const {forward,right,inputDir,sprint}=readMoveInput();
+  const inputLen=Math.hypot(forward,right);
+  const nearWall=findNearWall(.72);
+  physics.wall=nearWall;
+  if(physics.jumpBuffer>0){
+    if(physics.swing){endSwing(true);physics.jumpBuffer=0;}
+    else if(physics.climb||(!physics.onGround&&physics.wall)){performWallJump();physics.jumpBuffer=0;}
+    else if(physics.onGround||physics.coyote>0){performGroundJump(false);physics.jumpBuffer=0;}
+    else if(physics.jumpsLeft>0){performGroundJump(true);physics.jumpBuffer=0;}
+  }
+  if(physics.climb){
+    if(updateClimbing(dt,forward,right)){updatePlayerAnimation(dt,now);updateTraversalVisuals();return;}
+  }
+  if((keys.c||keys.touch_climb)&&!physics.swing&&nearWall){
+    physics.climb={collider:nearWall.collider};physics.onGround=false;physics.coyote=0;physics.vy=0;physics.velocity.set(0,0,0);physics.wallSlide=false;
+    if(updateClimbing(dt,forward,right)){updatePlayerAnimation(dt,now);updateTraversalVisuals();return;}
+  }
+  if(physics.swing){updateSwing(dt,inputDir,sprint);updatePlayerAnimation(dt,now);updateTraversalVisuals();return;}
+  const maxSpeed=sprint?10.4:6.2;
+  const desiredX=inputLen>0?inputDir.x*maxSpeed:0,desiredZ=inputLen>0?inputDir.z*maxSpeed:0;
+  const accel=(physics.onGround?48:17)*dt,decel=(physics.onGround?36:3)*dt;
+  if(physics.wallJumpLock<=0){
+    if(inputLen>0){
+      physics.velocity.x=approachValue(physics.velocity.x,desiredX,accel);physics.velocity.z=approachValue(physics.velocity.z,desiredZ,accel);
+      resolvePlayerRotation(inputDir.x,inputDir.z,dt);
+    }else{
+      physics.velocity.x=approachValue(physics.velocity.x,0,decel);physics.velocity.z=approachValue(physics.velocity.z,0,decel);
+    }
+  }
+  physics.wall=null;
+  moveHorizontalAxis('x',physics.velocity.x*dt);
+  moveHorizontalAxis('z',physics.velocity.z*dt);
+  player.position.x=THREE.MathUtils.clamp(player.position.x,WORLD_BOUNDS.minX,WORLD_BOUNDS.maxX);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,WORLD_BOUNDS.minZ,WORLD_BOUNDS.maxZ);
+  if(!physics.wall&&!physics.onGround){const nw=findNearWall(.62);if(nw)physics.wall=nw;}
+  if(physics.onGround){
+    const support=supportAt(player.position.x,player.position.z,player.position.y+STEP_HEIGHT);
+    if(support.height<player.position.y-.18){physics.onGround=false;physics.coyote=.12;physics.vy=0;physics.airTime=0;physics.jumpsLeft=Math.max(physics.jumpsLeft,1);}
+    else{player.position.y=support.height;physics.groundY=support.height;physics.vy=0;physics.jumpsLeft=1;}
+  }
+  const pressingIntoWall=nearWall&&inputLen>0&&(inputDir.x*-nearWall.normal.x+inputDir.z*-nearWall.normal.z)>.15;
+  const canWallSlide=!!physics.wall&&!physics.onGround&&physics.vy<0&&(pressingIntoWall||!!(keys.c||keys.touch_climb));
+  physics.wallSlide=canWallSlide;
+  if(!physics.onGround){
+    physics.airTime+=dt;
+    const gravity=(physics.vy>0&&!(keys.space||keys.touch_jump))?31:23.5;
+    physics.vy-=gravity*dt;
+    if(physics.wallSlide)physics.vy=Math.max(physics.vy,-2.25);
+    const prevY=player.position.y;
+    player.position.y+=physics.vy*dt;
+    if(physics.vy<=0){
+      let landY=null;
+      for(const c of colliders){
+        if(player.position.x>c.minX-PLAYER_RADIUS*.55&&player.position.x<c.maxX+PLAYER_RADIUS*.55&&player.position.z>c.minZ-PLAYER_RADIUS*.55&&player.position.z<c.maxZ+PLAYER_RADIUS*.55&&prevY>=c.maxY-.25&&player.position.y<=c.maxY&&(landY===null||c.maxY>landY))landY=c.maxY;
+      }
+      if(player.position.y<=0&&(landY===null||landY<0))landY=0;
+      if(landY!==null){
+        const impact=Math.abs(physics.vy);player.position.y=landY;physics.onGround=true;physics.groundY=landY;physics.vy=0;physics.jumpsLeft=1;physics.wallSlide=false;physics.coyote=0;physics.airTime=0;
+        if(impact>3.2)triggerLanding(impact);
+      }
+    }
+  }else physics.airTime=0;
+  updatePlayerAnimation(dt,now);
+  updateTraversalVisuals();
+}
 
 let resolveSceneReady;
 const sceneReadyPromise=new Promise(resolve=>{resolveSceneReady=resolve;});
@@ -110,22 +428,7 @@ function gameLoop(now){
   const dt=Math.min(.05,Math.max(0,(now-lastFrameTime)/1000));
   lastFrameTime=now;
   if(started){
-    const forward=(keys.w||keys.arrowup||keys.touch_forward?1:0)-(keys.s||keys.arrowdown||keys.touch_back?1:0);
-    const right=(keys.d||keys.arrowright||keys.touch_right?1:0)-(keys.a||keys.arrowleft||keys.touch_left?1:0);
-    const length=Math.hypot(forward,right)||1;
-    if(forward||right){
-      const speed=7.2*dt;
-      const moveX=(-Math.sin(camYaw)*forward+Math.cos(camYaw)*right)/length*speed;
-      const moveZ=(-Math.cos(camYaw)*forward-Math.sin(camYaw)*right)/length*speed;
-      player.position.x=THREE.MathUtils.clamp(player.position.x+moveX,-62,62);
-      player.position.z=THREE.MathUtils.clamp(player.position.z+moveZ,-42,38);
-      player.rotation.y=Math.atan2(moveX,moveZ)+Math.PI;
-    }
-    if(!onGround||player.position.y>0){
-      jumpVelocity-=19.6*dt;
-      player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);
-      if(player.position.y===0){jumpVelocity=0;onGround=true;}
-    }
+    updatePlayerMovement(dt,now);
     abilityCooldown=Math.max(0,abilityCooldown-dt);
     saveTimer+=dt;
     if(saveTimer>=5){saveTimer=0;saveGame();}
@@ -255,6 +558,9 @@ async function enter_school(){
   $('loading-screen').classList.add('hidden');
   player.position.set(0,0,13);
   player.rotation.y=Math.PI;
+  resetMovementState();
+  physics.onGround=true;
+  cameraTarget.set(0,1.25,13);
   transformed=false;
   weatherActive=false;
   rain.visible=false;
@@ -303,18 +609,41 @@ $('track-button').addEventListener('click',()=>openOverlay('mission-overlay'));
 $('mission-resume').addEventListener('click',closeOverlays);
 $('episodes-button').addEventListener('click',()=>openOverlay('episodes-overlay'));
 $('map-button').addEventListener('click',()=>openOverlay('map-overlay'));
-addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(key==='e')interact();if(key===' ' )jump();if(key==='q')transform();if(key==='f')doAbility();if(key==='o'&&!e.repeat)openOverlay('mission-overlay');});
+addEventListener('keydown',e=>{
+  const key=e.key.toLowerCase();
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key))e.preventDefault();
+  keys[key]=true;
+  if(e.repeat)return;
+  if(key==='e')interact();
+  if(key===' ')jump();
+  if(key==='q')transform();
+  if(key==='f')doAbility();
+  if(key==='g')toggleGrapple();
+  if(key==='x')staffVault();
+  if(key==='o')openOverlay('mission-overlay');
+});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 document.querySelectorAll('[data-move]').forEach(button=>{
   const key=`touch_${button.dataset.move}`;
   button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;button.setPointerCapture(e.pointerId);});
   for(const eventName of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(eventName,()=>{keys[key]=false;});
 });
-document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  if(button.dataset.action==='interact')interact();
-  if(button.dataset.action==='jump')jump();
-}));
+document.querySelectorAll('[data-action]').forEach(button=>{
+  const action=button.dataset.action;
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(action==='interact')interact();
+    else if(action==='jump'){keys.touch_jump=true;jump();try{button.setPointerCapture(e.pointerId);}catch(error){}}
+    else if(action==='sprint'){keys.touch_sprint=!keys.touch_sprint;button.classList.toggle('active',keys.touch_sprint);}
+    else if(action==='climb'){keys.touch_climb=true;button.classList.add('active');try{button.setPointerCapture(e.pointerId);}catch(error){}}
+    else if(action==='yoyo')toggleGrapple();
+    else if(action==='staff')staffVault();
+  });
+  for(const eventName of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(eventName,()=>{
+    if(action==='jump')keys.touch_jump=false;
+    if(action==='climb'){keys.touch_climb=false;button.classList.remove('active');}
+  });
+});
 addEventListener('blur',()=>Object.keys(keys).forEach(key=>keys[key]=false));
 $('transform-button')?.addEventListener('click',()=>{});
 populateEpisodes();cameraUpdate(1);renderer.render(scene,camera);
