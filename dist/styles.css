@@ -60,7 +60,7 @@
 .hero-mask{position:absolute;z-index:1;bottom:calc(20px + clamp(108px,17vh,164px)*.59);width:38%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 35%,#f0c3a2,#b88075);color:#1e1b25;font-size:9px}
 .loading-ladybug .hero-mask{background:linear-gradient(160deg,#d9364e 0 42%,#ead4bd 43% 58%,#d9364e 59%)}.loading-catnoir .hero-mask{background:linear-gradient(160deg,#222839 0 42%,#e8c1a0 43% 58%,#222839 59%);color:#e7ce70}
 .loading-hero b{position:absolute;bottom:-20px;font-size:8px;letter-spacing:.18em;color:#fff0d7;white-space:nowrap;transform:scaleX(1)}.loading-catnoir b{transform:scaleX(-1)}
-.loading-error{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 14px;border:1px solid #ffc8a577;border-radius:5px;background:#291e2bcc;color:#fff0e8;font-size:12px}.loading-error button{border:1px solid #ffe2bd;background:#f05a64;border-radius:3px;padding:8px 13px;font-size:10px;font-weight:700;letter-spacing:.12em}.loading-error.hidden{display:none}
+.loading-error{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 14px;border:1px solid #ffc8a577;border-radius:5px;background:#291e2bcc;color:#fff0e8;font-size:12px}.loading-error button{border:1px solid #ffe2bd;background:#f05a64;border-radius:3px;padding:8px 13px;font-size:10px;font-weight:700;letter-spacing:.12em}.loading-error.hidden{display:none}.loading-screen.has-error{animation:none}
 @keyframes loading-camera{from{background-position:0 0;transform:scale(1)}to{background-position:2% 1%;transform:scale(1.018)}}
 @keyframes sunset-glow{from{filter:brightness(.96);transform:translateX(-50%) scale(.98)}to{filter:brightness(1.1);transform:translateX(-50%) scale(1.04)}}
 @keyframes cloud-drift{from{translate:0 0}to{translate:150vw 8px}}
@@ -132,4 +132,17 @@
 .touch-actions .touch-jump{grid-column:1/-1;width:auto;height:48px;border-radius:24px;font-size:22px}
 @media (pointer:coarse),(max-width:760px){.touch-joystick{display:block}.touch-actions{display:grid}.bottom-hint{display:none}}
 @media (pointer:coarse){.player-card{bottom:172px;min-width:210px;padding:8px 11px}.quest-card{top:11%}}
+
+/* Camera switch, city activities and touch camera toggle */
+.menu-button.active-view{border-color:#f0c897aa;background:#f0c8971c;color:#fff4e0}
+#camera-toggle kbd{min-width:30px;text-align:center}
+.city-activity{display:grid;gap:6px;margin-top:10px;padding:9px 11px;border:1px dashed #ffffff26;border-radius:6px;background:#ffffff05}
+.city-activity span{display:flex;align-items:center;gap:7px;font-size:8px;letter-spacing:.13em;color:#d8cfc9}
+.city-activity i{font-style:normal;color:#f0c897;font-size:11px}
+.city-activity b{margin-left:auto;color:#f5dfbd;font-size:9px;font-variant-numeric:tabular-nums}
+.touch-actions [data-action="camera"]{grid-column:1/-1;height:36px;border-radius:18px;font-size:13px}
+@media (min-width:761px) and (max-width:1020px){
+  .bottom-hint{left:4.2%;bottom:8.5%;transform:none}
+  .player-card{bottom:16%}
+}
 
