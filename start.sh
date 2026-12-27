@@ -22,7 +22,7 @@ run_timed bash -c '
   set -e
   rm -rf "$1"
   mkdir -p "$1/node_modules/three/build"
-  cp index.html app.js styles.css "$1"/
+  cp index.html app.js styles.css animation-clips.js "$1"/
   cp -a node_modules/three/build/. "$1/node_modules/three/build/"
 ' _ "$DIST_DIR"
 
